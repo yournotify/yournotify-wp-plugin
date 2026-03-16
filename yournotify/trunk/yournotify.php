@@ -3,7 +3,7 @@
  * Plugin Name: Yournotify WP Plugin
  * Plugin URI: https://yournotify.com
  * Description: Yournotify WP Plugin — SMTP, Subscriber Form, Contact Form.
- * Version: 2.1.6
+ * Version: 2.1.7
  * Author: Yournotify
  * Author URI: https://yournotify.com
  * License: GPL2
@@ -55,9 +55,15 @@ add_action('wp_enqueue_scripts', function(){
 });
 
 // Shortcode/handlers
+require_once __DIR__ . '/includes/class-yournotify-api.php';
 require_once __DIR__ . '/includes/class-yournotify-optin.php';
 require_once __DIR__ . '/includes/class-yournotify-contact.php';
-require_once __DIR__ . '/includes/class-yournotify-api.php';
+require_once __DIR__ . '/includes/class-yournotify-email.php';
+require_once __DIR__ . '/includes/class-yournotify-sms.php';
+require_once __DIR__ . '/includes/class-yournotify-subscription.php';
+require_once __DIR__ . '/includes/class-yournotify-automation.php';
+require_once __DIR__ . '/includes/class-yournotify-drip.php';
+require_once __DIR__ . '/includes/class-yournotify-woocommerce.php';
 // Activation hook for DB tables
 if (function_exists('register_activation_hook')) {
     register_activation_hook(__FILE__, ['Yournotify_Contact_Form','activate']);

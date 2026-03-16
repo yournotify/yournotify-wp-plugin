@@ -3,7 +3,7 @@ Contributors: yournotify
 Tags: email, newsletter, widget, yournotify, wordpress, form, plugin, woocommerce, smtp
 Requires at least: 4.6
 Tested up to: 6.7
-Stable tag: 2.1.6
+Stable tag: 2.1.7
 License: GPLv3 or later
 
 Yournotify WP plugin with integration for WooCommerce and features to support SMTP, drip campaigns, and more for email & SMS marketing.
@@ -64,6 +64,11 @@ Yes. You can use the following on any page or post:
 3. Widget frontend with styled design
 
 == Changelog ==
+
+= 2.1.7 =
+* Route plugin email sends through wp_mail() when SMTP override is enabled.
+* Load helper classes explicitly from the plugin bootstrap.
+
 
 = 2.1.6 =
 * Normalize plugin API calls to the current Yournotify endpoints.
