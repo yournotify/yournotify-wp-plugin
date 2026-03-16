@@ -1,0 +1,11 @@
+name: Release to WordPress.org
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Use 10up/action-wordpress-plugin-deploy here once SVN secrets are configured."
