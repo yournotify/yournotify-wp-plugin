@@ -3,7 +3,7 @@
  * Plugin Name: Yournotify WP Plugin
  * Plugin URI: https://yournotify.com
  * Description: Yournotify WP Plugin — SMTP, Subscriber Form, Contact Form.
- * Version: 2.1.5
+ * Version: 2.1.6
  * Author: Yournotify
  * Author URI: https://yournotify.com
  * License: GPL2
