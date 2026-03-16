@@ -1,0 +1,110 @@
+<?php
+/**
+ * Plugin Name: Yournotify WP Plugin
+ * Plugin URI: https://yournotify.com
+ * Description: Yournotify WP Plugin — SMTP, Subscriber Form, Contact Form.
+ * Version: 2.1.5
+ * Author: Yournotify
+ * Author URI: https://yournotify.com
+ * License: GPL2
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: yournotify
+ * Domain Path: /languages
+ */
+if (!defined('ABSPATH')) exit;
+
+// SMTP override (global-safe)
+add_action('phpmailer_init', function($phpmailer){
+    if (!get_option('yournotify_smtp_enable')) return;
+    $phpmailer->isSMTP();
+    $phpmailer->Host       = 'smtp.yournotify.com';
+    $phpmailer->SMTPAuth   = true;
+    $phpmailer->Username   = get_option('yournotify_smtp_user','');
+    $phpmailer->Password   = get_option('yournotify_smtp_pass','');
+    $phpmailer->SMTPSecure = 'tls';
+    $phpmailer->Port       = 587;
+    // Require From address/name; default name falls back to site name
+    $from_email = sanitize_email((string) get_option('yournotify_smtp_from_email',''));
+    $from_name  = trim((string) get_option('yournotify_smtp_from_name',''));
+    if ($from_name === '') { $from_name = get_bloginfo('name'); }
+    if ($from_email) {
+        try { $phpmailer->setFrom($from_email, $from_name); } catch (Throwable $e) { /* ignore invalid from */ }
+    } else {
+        // No valid From: do not proceed with SMTP override
+        return;
+    }
+}, 10);
+
+// Frontend assets (form AJAX + styles)
+add_action('wp_enqueue_scripts', function(){
+    $ver = '2.0.9';
+    $base = plugin_dir_url(__FILE__);
+    // CSS (optional but available in assets)
+    wp_enqueue_style('yournotify-frontend-css', $base . 'assets/css/main.css', [], $ver);
+    // JS
+    wp_enqueue_script('yournotify-frontend-js', $base . 'assets/js/frontend.js', ['jquery'], $ver, true);
+    // Localize essentials for AJAX
+    wp_localize_script('yournotify-frontend-js', 'YournotifyVars', [
+        'ajax_url' => admin_url('admin-ajax.php'),
+        'nonce'    => wp_create_nonce('yournotify_subscribe'),
+        'i18n'     => [
+            'loading' => __('Submitting…','yournotify'),
+            'generic_error' => __('Something went wrong. Please try again.','yournotify'),
+        ],
+    ]);
+});
+
+// Shortcode/handlers
+require_once __DIR__ . '/includes/class-yournotify-optin.php';
+require_once __DIR__ . '/includes/class-yournotify-contact.php';
+require_once __DIR__ . '/includes/class-yournotify-api.php';
+// Activation hook for DB tables
+if (function_exists('register_activation_hook')) {
+    register_activation_hook(__FILE__, ['Yournotify_Contact_Form','activate']);
+}
+
+// Admin
+if (is_admin()) {
+    add_action('admin_menu', function(){
+        add_menu_page('Yournotify Settings','Yournotify','manage_options','yournotify','yournotify_settings_page_router');
+    });
+
+    add_action('admin_init', function(){
+        register_setting('yournotify_subscribers','yournotify_list_id', ['type'=>'string','sanitize_callback'=>function($v){return is_string($v)?trim($v):'';} ]);
+        register_setting('yournotify_subscribers','yournotify_api_key', ['type'=>'string','sanitize_callback'=>function($v){return is_string($v)?trim($v):'';} ]);
+    // Removed: Double Opt-in and Success Redirect settings
+
+        register_setting('yournotify_smtp','yournotify_smtp_enable', ['type'=>'boolean','sanitize_callback'=>function($v){
+            $enabled = $v?1:0;
+            if ($enabled) {
+                $email = isset($_POST['yournotify_smtp_from_email']) ? sanitize_email(trim($_POST['yournotify_smtp_from_email'])) : '';
+                if (!$email) {
+                    add_settings_error('yournotify_smtp_from_email','yn_from_missing', __('From Email is required when SMTP Override is enabled. Enter your Yournotify SenderID email.','yournotify'),'error');
+                    return 0; // prevent enabling without required From
+                }
+            }
+            return $enabled;
+        } ]);
+        register_setting('yournotify_smtp','yournotify_smtp_user', ['type'=>'string','sanitize_callback'=>function($v){return is_string($v)?trim($v):'';} ]);
+        register_setting('yournotify_smtp','yournotify_smtp_pass', ['type'=>'string','sanitize_callback'=>function($v){return is_string($v)?trim($v):'';} ]);
+        register_setting('yournotify_smtp','yournotify_smtp_from_email', ['type'=>'string','sanitize_callback'=>function($v){
+            $email = is_string($v)? sanitize_email(trim($v)) : '';
+            return $email ?: '';
+        }]);
+        register_setting('yournotify_smtp','yournotify_smtp_from_name',  ['type'=>'string','sanitize_callback'=>function($v){ return is_string($v)? trim($v):''; }]);
+    });
+
+    if (!function_exists('yournotify_settings_page_router')) {
+        function yournotify_settings_page_router() {
+            if (!current_user_can('manage_options')) wp_die(__('Sorry, you are not allowed to access this page.'));
+            try {
+                require_once __DIR__ . '/admin-settings-tabbed.php';
+                if (function_exists('yournotify_settings_page_tabbed')) { yournotify_settings_page_tabbed(); return; }
+                throw new Exception('Settings UI not available.');
+            } catch (Throwable $e) {
+                error_log('[Yournotify] Settings fatal: '.$e->getMessage().' at '.$e->getFile().':'.$e->getLine());
+                echo '<div class="wrap"><h1>Yournotify</h1><div class="notice notice-error"><p>'.esc_html__('Settings UI failed to load.','yournotify').'</p></div></div>';
+            }
+        }
+    }
+}
