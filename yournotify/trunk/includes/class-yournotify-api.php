@@ -39,4 +39,17 @@ class Yournotify_API {
     public static function is_success($payload) {
         return is_array($payload) && (($payload['status'] ?? null) === 'success' || ($payload['success'] ?? false) === true);
     }
+
+    public static function identify($external_id, $traits = array()) {
+        return self::request('automations/identify', 'POST', array_merge($traits, array('external_id' => (string) $external_id, 'integration_id' => 'woocommerce')));
+    }
+
+    public static function track($event, $external_id, $properties = array(), $options = array()) {
+        return self::request('automations/events', 'POST', array_merge($options, array('event' => (string) $event, 'external_id' => (string) $external_id, 'integration_id' => 'woocommerce', 'properties' => $properties)));
+    }
+
+    public static function send_voice($payload) { return self::request('campaigns/voice', 'POST', $payload); }
+    public static function create_list($payload) { return self::request('lists', 'POST', $payload); }
+    public static function update_list($id, $payload) { return self::request('lists/' . absint($id), 'PUT', $payload); }
+    public static function delete_list($id) { return self::request('lists/' . absint($id), 'DELETE'); }
 }

@@ -14,6 +14,16 @@ class Yournotify_WooCommerce {
         $email = $order->get_billing_email();
         $telephone = $order->get_billing_phone();
         $name = $order->get_billing_first_name() . ' ' . $order->get_billing_last_name();
+        $external_id = $order->get_customer_id() ? 'contact:' . $order->get_customer_id() : 'guest:' . hash('sha256', strtolower((string) $email));
+
+        Yournotify_API::identify($external_id, array('email' => $email, 'telephone' => $telephone, 'name' => trim($name), 'traits' => array('source' => 'woocommerce')));
+        $attribution = array();
+        if (!empty($_COOKIE['yournotify_referral_code'])) $attribution['referral_code'] = sanitize_text_field(wp_unslash($_COOKIE['yournotify_referral_code']));
+        Yournotify_API::track('order.completed', $external_id, array(
+            'order_id' => (string) $order_id,
+            'amount' => (float) $order->get_total(),
+            'currency' => (string) $order->get_currency(),
+        ), array('event_id' => 'order:' . $order_id . ':completed', 'idempotency_key' => 'order:' . $order_id . ':completed', 'attribution' => $attribution));
 
         $notification_method = get_option('yournotify_notification_method', 'both');
 

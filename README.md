@@ -8,6 +8,8 @@ Current capabilities:
 - send SMS campaigns through the current `campaigns/sms` API
 - use bearer API-key auth against `api.yournotify.com`
 - WooCommerce, automation, drip, and contact form integrations via the current API surface
+- WooCommerce Contact identification and `order.completed` events through the shared Automation, Loyalty, Referral and Reward gateway
+- Voice delivery and complete List creation/update/deletion helpers
 
 ## Structure
 
