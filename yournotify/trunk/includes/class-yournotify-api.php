@@ -41,11 +41,11 @@ class Yournotify_API {
     }
 
     public static function identify($external_id, $traits = array()) {
-        return self::request('automations/identify', 'POST', array_merge($traits, array('external_id' => (string) $external_id, 'integration_id' => 'woocommerce')));
+        return self::request('sdk/identify', 'POST', array_merge($traits, array('external_id' => (string) $external_id, 'integration_id' => 'woocommerce')));
     }
 
     public static function track($event, $external_id, $properties = array(), $options = array()) {
-        return self::request('automations/events', 'POST', array_merge($options, array('event' => (string) $event, 'external_id' => (string) $external_id, 'integration_id' => 'woocommerce', 'properties' => $properties)));
+        return self::request('sdk/events', 'POST', array_merge($options, array('event' => (string) $event, 'external_id' => (string) $external_id, 'integration_id' => 'woocommerce', 'properties' => $properties)));
     }
 
     public static function send_voice($payload) { return self::request('campaigns/voice', 'POST', $payload); }
