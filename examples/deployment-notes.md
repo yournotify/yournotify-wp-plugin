@@ -4,7 +4,7 @@ The published plugin is `yournotify` at https://wordpress.org/plugins/yournotify
 SVN: https://plugins.svn.wordpress.org/yournotify/.
 Source for the next release is `yournotify/trunk/`. Historical local tags are archival; never overwrite a published tag.
 
-The old GitHub release workflow was a placeholder and had no configured SVN secrets. The release workflow now runs real SVN preparation/publishing through the pinned 10up action. It keeps existing WordPress.org assets and historical releases.
+The old GitHub release workflow was a placeholder and had no configured SVN secrets. Publishing access was restored on 14 September 2026; the `yournotify` committer username and SVN password are now configured in encrypted repository Actions secrets. The release workflow now runs real SVN preparation/publishing through the pinned 10up action. It keeps existing WordPress.org assets and historical releases.
 
 ## Publish
 
@@ -43,3 +43,9 @@ The Yournotify website has a separate migration at `wordpress/scripts/wp-migrate
 The release incorporates published 2.2.0 WooCommerce functionality, which was missing from the old standalone bootstrap/settings files, and preserves the repository's newer API helper methods.
 
 The selected 10up action revision includes dry-run support. An earlier action tag did not honor this input and stopped at missing credentials; it made no SVN commit. Always check the dry-run outcome before publishing.
+
+## Verified publication: 2.3.0
+
+Source commit `3306c8ffad64a806bb08c2e0e1e90e1b32917425` was published successfully by [Actions run 34893192060](https://github.com/yournotify/yournotify-wp-plugin/actions/runs/34893192060), producing SVN revision **3695882**. WordPress.org's page and plugin-information API report 2.3.0. All 33 files from the [public ZIP](https://downloads.wordpress.org/plugin/yournotify.2.3.0.zip) match that source commit byte-for-byte. ZIP SHA-256: `061aa87112b5f23557ec36f3d586f920c0207cc23aed4d9cd54c9e1cd22e2796`.
+
+Both SVN secrets are configured. For the next release, reuse them and run the workflow after the version/source checks; credentials only need attention if WordPress.org rejects authentication. The plugin's release-confirmation setting was disabled at publication and was not changed.
