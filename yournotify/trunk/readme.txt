@@ -7,7 +7,7 @@ Tested up to: 7.0
 Stable tag: 2.3.0
 License: GPLv3 or later
 
-Create subscriber forms with separate lists, send WordPress email through Yournotify SMTP, and connect WooCommerce automation.
+Build custom forms, collect submissions, sync Yournotify lists, send email notifications, and connect SMTP and WooCommerce.
 
 == Description ==
 
@@ -15,11 +15,13 @@ Manage Yournotify through three tabs: Forms, SMTP and WooCommerce.
 
 **Forms**
 
-Create and manage subscriber forms from a table. Each form has its own name, Yournotify List ID, field settings, button text, success message and active or paused status. Open a form to switch between Settings, Fields and Shortcode.
+Create forms from one table. Every form uses the same field builder and `[yournotify_form id="N"]` shortcode, replacing N with the form's saved ID.
 
-Configure Name, Email and Telephone fields independently for each form: change labels, placeholders, order, visibility and required status. Require Email or Telephone to collect a contact address. Embed a saved form with `[yournotify_form id="1"]`, replacing 1 with its generated ID. Multiple forms can appear on the same page.
+Add, remove and arrange Text, Email, Telephone, Long text, Dropdown, Checkbox, Website URL, Number and Date fields. Set each field's label, placeholder, default value, required rule and enabled status. Dropdowns have their own options. Each form also has its own button text, success message and active or paused status.
 
-Connect your account under Forms > API Connection. API credentials and destination list IDs stay on the server. Subscriptions require API confirmation and preserve the contact's existing list memberships. Contact enquiry field settings are also available under Forms.
+All valid submissions are saved against their form and can be viewed in the form's Submissions section. Optionally enter a Yournotify List ID to sync contacts, and/or a notification email address to receive submitted details. Forms that only store responses need neither. List syncing requires a valid Email or Telephone field; other collected fields become contact attributes.
+
+Connect your account under Forms > API Connection when using list sync. API credentials, list destinations and notification recipients stay on the server. Multiple forms can appear on the same page with independent submission state.
 
 **SMTP**
 
@@ -31,9 +33,9 @@ Connect your store's customer and order automation to Yournotify. Existing WooCo
 
 == External service ==
 
-Yournotify is an external service. A Yournotify account and API key are needed for subscriber forms. When a visitor submits a form, the plugin sends the enabled contact fields (name, email and/or telephone) and the form's destination list ID to the Yournotify API to add or update that contact. List access is checked before submission. Account import notifications follow your Yournotify settings.
+Yournotify is an external service. When a form has a List ID configured, the plugin verifies list access and sends its collected contact details and custom attributes to the Yournotify API to add or update the contact. Existing list memberships are preserved. A Yournotify account and API key are required for list sync. Account import notifications follow your Yournotify settings.
 
-SMTP sends WordPress email through Yournotify when enabled. WooCommerce integration sends customer and order information when configured.
+Forms store submitted values in your WordPress database. If a notification email is configured, the plugin sends the submitted values to that saved recipient using WordPress mail. Without list sync or a notification email, submissions stay in WordPress. SMTP sends WordPress email through Yournotify when enabled. WooCommerce integration sends customer and order information when configured.
 
 Service: https://yournotify.com
 Privacy policy: https://yournotify.com/privacy-policy
@@ -41,45 +43,48 @@ Privacy policy: https://yournotify.com/privacy-policy
 == Installation ==
 
 1. Install and activate Yournotify from Plugins > Add New, or upload the plugin ZIP.
-2. Open Yournotify > Forms > API Connection and save your API key.
-3. Select Add New Form. Enter a name and an existing Yournotify List ID.
-4. Configure the form's fields, button text and success message, then create the form.
-5. Copy its `[yournotify_form id="1"]` shortcode into a page, post or Shortcode block, using the ID shown in the form editor.
-6. Configure SMTP and WooCommerce in their respective tabs as needed.
+2. Open Yournotify > Forms > Add New Form.
+3. Enter a name, then use Fields to design what you want to collect.
+4. Optionally set a Yournotify List ID and/or notification email in Settings. Connect your API key under Forms > API Connection if you use list sync.
+5. Create the form and copy its `[yournotify_form id="N"]` shortcode into a page, post, widget or Shortcode block.
+6. Open that form's Submissions section to see collected responses.
+7. Configure SMTP and WooCommerce in their respective tabs as needed.
 
 == Frequently Asked Questions ==
 
-= Can forms subscribe to different lists? =
+= Can I create different forms with different fields? =
 
-Yes. Each saved form has its own List ID. Editing one form does not change another form's settings.
+Yes. Each form owns its fields, settings, destinations and submissions. You can use the same builder for enquiries, newsletter signups, applications, feedback or other information you want to collect.
 
-= Can I create a telephone-only form? =
+= Do all forms need a List ID? =
 
-Yes. In Fields, enable and require Telephone, then disable Email if you do not need it. At least Email or Telephone must be enabled and required.
+No. A List ID is optional and is only used when you want to sync collected contacts to Yournotify. Require an Email or Telephone field for list sync. Other forms can collect any supported fields without either contact field.
 
-= What changed for existing subscriber shortcodes? =
+= What changed for existing shortcodes? =
 
-Version 2.3.0 removes `[yournotify_subscribe]` and global default-list routing. Create a saved form and replace old embeds with the exact `[yournotify_form id="N"]` shortcode shown in its editor. The old shortcode is not registered and there is no fallback or automatic shortcode replacement. Missing, invalid and paused form IDs do not accept submissions. Refresh cached form pages after updating.
+Version 2.3.0 removes `[yournotify_subscribe]` and `[yournotify_contact]`. Create saved forms and replace old embeds with the exact `[yournotify_form id="N"]` shortcode from each editor. There is no legacy shortcode alias, global default form, default list or automatic shortcode replacement. Missing, invalid and paused form IDs do not accept submissions. Refresh cached form pages after updating.
 
-= Where are contact enquiry settings? =
+= What happens if delivery fails? =
 
-Open Forms > Contact Form to manage fields for `[yournotify_contact]`. Existing contact enquiries, SMTP and WooCommerce settings are retained.
+The submission stays saved under its form. The visitor sees a delivery error and administrators can inspect the failed list-sync or notification status in Submissions.
 
 == Upgrade Notice ==
 
 = 2.3.0 =
-Breaking subscriber-form change: replace `[yournotify_subscribe]` with a saved `[yournotify_form id="N"]`. The default-list form and all subscriber fallback routing are removed. Create forms under Yournotify > Forms and refresh cached pages.
+Breaking form change: replace `[yournotify_subscribe]` and `[yournotify_contact]` with saved `[yournotify_form id="N"]` forms. Legacy shortcodes and default-list routing are removed. Configure fields and optional destinations under Yournotify > Forms, then refresh cached pages.
 
 == Changelog ==
 
 = 2.3.0 =
 * Organize settings into Forms, SMTP and WooCommerce.
-* Add a forms table and separate Settings, Fields and Shortcode editor sections.
-* Save independent List IDs, field labels, placeholders, ordering, visibility, required rules and messages for each form.
-* Add the explicit `[yournotify_form id="N"]` shortcode; remove the legacy subscriber shortcode and default-list fallback.
-* Verify subscriptions through the API, preserve other list memberships, and keep credentials server-side.
-* Isolate per-form validation, nonces and AJAX state.
-* Preserve published WooCommerce features and contact enquiry field controls.
+* Add one forms table and a shared field builder for every form.
+* Support custom text, email, telephone, long-text, dropdown, checkbox, URL, number and date fields.
+* Save per-form field rules, optional List IDs, notification recipients, button text and success messages.
+* Store submissions per form with admin-only viewing and delivery status.
+* Use only `[yournotify_form id="N"]`; remove both legacy form shortcodes and default-list fallback.
+* Verify list subscriptions, preserve existing memberships, and keep routing settings server-side.
+* Isolate nonces, validation and AJAX state for each form.
+* Preserve published WooCommerce functionality and SMTP settings.
 
 = 2.2.0 =
 * Add WooCommerce automation settings, event storage and integration.

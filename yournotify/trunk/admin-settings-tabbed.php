@@ -4,9 +4,7 @@ if (!defined('ABSPATH')) exit;
 function yournotify_settings_page_tabbed() {
     $active = isset($_GET['tab']) ? sanitize_key($_GET['tab']) : 'forms';
     if ($active === 'subscribers') $active = 'forms';
-    if ($active === 'contact') { $active = 'forms'; $_GET['view'] = 'contact'; }
     if (!in_array($active, ['forms', 'smtp', 'woocommerce'], true)) $active = 'forms';
-    $contact_view = $active === 'forms' && isset($_GET['view']) && $_GET['view'] === 'contact';
     $tabs = [
       'forms'=>__('Forms','yournotify'),
       'smtp'=>__('SMTP','yournotify'),
@@ -23,7 +21,7 @@ function yournotify_settings_page_tabbed() {
         <?php endforeach; ?>
       </h2>
 
-      <?php if ($active==='forms' && !$contact_view): ?>
+      <?php if ($active==='forms'): ?>
       <?php Yournotify_Forms::admin_page(); ?>
       <?php endif; ?>
 
@@ -43,97 +41,6 @@ function yournotify_settings_page_tabbed() {
           <tr><th><?php esc_html_e('From Name','yournotify'); ?></th><td><input type="text" name="yournotify_smtp_from_name" class="regular-text" value="<?php echo esc_attr(get_option('yournotify_smtp_from_name','')); ?>"> <p class="description"><?php esc_html_e('Optional. Sets the From name on outgoing emails.','yournotify'); ?></p></td></tr>
         </table>
         <?php submit_button(); ?>
-      </form>
-      <?php endif; ?>
-
-      <?php if ($contact_view): ?>
-      <?php Yournotify_Forms::admin_nav('contact'); ?>
-      <h2 class="title"><?php esc_html_e('Contact Form','yournotify'); ?></h2>
-      <p class="description"><?php esc_html_e('Manage the fields that appear in the [yournotify_contact] form.','yournotify'); ?></p>
-
-      <?php
-        if (!class_exists('Yournotify_Contact_Form')) {
-          require_once __DIR__ . '/includes/class-yournotify-contact.php';
-        }
-        $fields = method_exists('Yournotify_Contact_Form','get_active_fields') ? Yournotify_Contact_Form::get_active_fields() : [];
-        // Fetch all fields (active + inactive) for management UI
-        if (class_exists('Yournotify_Contact_Form')) {
-          global $wpdb; $tbl = Yournotify_Contact_Form::table_fields();
-          $all_fields = $wpdb->get_results("SELECT * FROM {$tbl} ORDER BY position ASC, id ASC");
-        } else {
-          $all_fields = [];
-        }
-      ?>
-
-      <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-        <?php wp_nonce_field('yournotify_contact_fields'); ?>
-        <input type="hidden" name="action" value="yournotify_contact_fields_update" />
-        <table class="widefat striped">
-          <thead>
-            <tr>
-              <th><?php esc_html_e('Label','yournotify'); ?></th>
-              <th><?php esc_html_e('Name','yournotify'); ?></th>
-              <th><?php esc_html_e('Type','yournotify'); ?></th>
-              <th><?php esc_html_e('Position','yournotify'); ?></th>
-              <th><?php esc_html_e('Required','yournotify'); ?></th>
-              <th><?php esc_html_e('Active','yournotify'); ?></th>
-              <th><?php esc_html_e('Actions','yournotify'); ?></th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php if (!empty($all_fields)) : foreach ($all_fields as $f): ?>
-              <tr>
-                <td><?php echo esc_html($f->label); ?></td>
-                <td><code><?php echo esc_html($f->name); ?></code></td>
-                <td><?php echo esc_html($f->type); ?></td>
-                <td><input type="number" name="fields[<?php echo (int)$f->id; ?>][position]" value="<?php echo (int)$f->position; ?>" class="small-text" /></td>
-                <td><input type="checkbox" name="fields[<?php echo (int)$f->id; ?>][required]" value="1" <?php checked($f->required,1); ?> /></td>
-                <td><input type="checkbox" name="fields[<?php echo (int)$f->id; ?>][active]" value="1" <?php checked($f->active,1); ?> /></td>
-                <td>
-                  <a class="button-link delete" href="<?php echo esc_url( wp_nonce_url( add_query_arg(['action'=>'yournotify_contact_fields_delete','id'=>$f->id], admin_url('admin-post.php')), 'yournotify_contact_fields') ); ?>" onclick="return confirm('<?php echo esc_attr__('Delete this field?','yournotify'); ?>');"><?php esc_html_e('Delete','yournotify'); ?></a>
-                </td>
-              </tr>
-            <?php endforeach; else: ?>
-              <tr><td colspan="7"><?php esc_html_e('No fields yet. Add one below.','yournotify'); ?></td></tr>
-            <?php endif; ?>
-          </tbody>
-        </table>
-        <?php submit_button(__('Save Changes','yournotify')); ?>
-      </form>
-
-      <h3><?php esc_html_e('Add Field','yournotify'); ?></h3>
-      <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="yn-add-field-form">
-        <?php wp_nonce_field('yournotify_contact_fields'); ?>
-        <input type="hidden" name="action" value="yournotify_contact_fields_add" />
-        <table class="form-table">
-          <tr>
-            <th><label for="yn_new_label"><?php esc_html_e('Label','yournotify'); ?></label></th>
-            <td><input id="yn_new_label" name="label" class="regular-text" required /></td>
-          </tr>
-          <tr>
-            <th><label for="yn_new_name"><?php esc_html_e('Name (slug)','yournotify'); ?></label></th>
-            <td><input id="yn_new_name" name="name" class="regular-text" required /> <p class="description"><?php esc_html_e('Lowercase, letters and underscores only.','yournotify'); ?></p></td>
-          </tr>
-          <tr>
-            <th><label for="yn_new_type"><?php esc_html_e('Type','yournotify'); ?></label></th>
-            <td>
-              <select id="yn_new_type" name="type">
-                <option value="text">text</option>
-                <option value="email">email</option>
-                <option value="textarea">textarea</option>
-              </select>
-            </td>
-          </tr>
-          <tr>
-            <th><?php esc_html_e('Required','yournotify'); ?></th>
-            <td><label><input type="checkbox" name="required" value="1" /> <?php esc_html_e('Yes','yournotify'); ?></label></td>
-          </tr>
-          <tr>
-            <th><label for="yn_new_pos"><?php esc_html_e('Position','yournotify'); ?></label></th>
-            <td><input id="yn_new_pos" type="number" name="position" class="small-text" value="0" /></td>
-          </tr>
-        </table>
-        <?php submit_button(__('Add Field','yournotify')); ?>
       </form>
       <?php endif; ?>
 

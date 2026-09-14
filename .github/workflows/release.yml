@@ -45,7 +45,7 @@ jobs:
           test -n "$SVN_PASSWORD" || { echo 'Missing repository secret SVN_PASSWORD'; exit 1; }
       - name: Publish release to WordPress.org SVN
         id: release
-        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        uses: 10up/action-wordpress-plugin-deploy@008657da18d18e065aaaccd287fa3af53ff768a1 # audited revision with dry-run support
         with:
           generate-zip: true
           dry-run: ${{ inputs.dry_run }}

@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const {JSDOM}=require('jsdom');
+const dom=new JSDOM(fs.readFileSync(process.argv[2],'utf8'),{runScripts:'outside-only'});const d=dom.window.document;
+dom.window.eval(fs.readFileSync(process.argv[3],'utf8'));
+assert.equal(d.querySelectorAll('#yn-fields-list fieldset').length,3);
+d.getElementById('yn-tab-fields').click();assert.equal(d.getElementById('yn-panel-fields').hidden,false);assert.equal(d.getElementById('yn-panel-settings').hidden,true);
+d.getElementById('yn-add-field').click();const row=d.querySelector('#yn-fields-list fieldset:last-child');assert.equal(d.querySelectorAll('#yn-fields-list fieldset').length,4);
+row.querySelector('input[name$="[name]"]').value='proposal';row.querySelector('input[name$="[label]"]').value='Proposal';
+const type=row.querySelector('[data-field-type]');type.value='select';type.dispatchEvent(new dom.window.Event('change',{bubbles:true}));assert.equal(row.querySelector('.yn-select-options').hidden,false);
+row.querySelector('textarea').value='First option\nSecond option';
+d.getElementById('yn-tab-settings').click();d.getElementById('yn-tab-fields').click();assert.equal(row.querySelector('textarea').value,'First option\nSecond option','Unsaved field edits persist across tabs');
+row.querySelector('[data-remove-field]').click();assert.equal(d.querySelectorAll('#yn-fields-list fieldset').length,3);
+d.getElementById('yn-tab-fields').dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));assert.equal(d.getElementById('yn-tab-shortcode').getAttribute('aria-selected'),'true');
+assert.equal(d.querySelector('[name=list_id]').required,false);assert.equal(d.querySelector('[name=notification_email]').required,false);
+console.log('Passed: field creation/removal, type controls, retained edits, keyboard tabs and optional delivery settings.');dom.window.close();

@@ -25,6 +25,7 @@ Use the local WordPress site (home host must be 127.0.0.1). Mirror the candidate
 ```sh
 wp --path=/path/to/local/wordpress eval-file tests/forms-integration.php
 wp --path=/path/to/local/wordpress eval-file tests/forms-admin.php
+wp --path=/path/to/local/wordpress eval-file tests/forms-unified.php
 RELEASE_VERSION=2.3.0 python3 scripts/validate-release.py
 find yournotify/trunk -name '*.php' -print0 | xargs -0 -n1 php -l
 node --check yournotify/trunk/assets/js/frontend.js
@@ -35,6 +36,10 @@ Integration tests intercept external requests and mail and roll back fixture dat
 
 ## 2.3.0 upgrade
 
-Only explicit saved-form subscriber shortcodes are supported. Replace `[yournotify_subscribe]` with `[yournotify_form id="N"]`. No default list or legacy fallback exists. New installs start without forms; existing saved forms retain their IDs and receive persisted field settings in schema version 2. The Yournotify website's theme, newsletter widget and post 6656 were explicitly migrated to Form #1 during site deployment; this site-specific migration is not part of the plugin upgrade.
+Replace both `[yournotify_subscribe]` and `[yournotify_contact]` with saved `[yournotify_form id="N"]` embeds. Every form uses the same field builder. There is no type selector, default form, default list or legacy fallback. List syncing and notification email are optional. Schema version 3 preserves existing saved IDs, adds notification settings, and creates per-form submission storage. Historical contact tables stay in the database.
+
+The Yournotify website has a separate migration at `wordpress/scripts/wp-migrate-unified-forms.php`. Its newsletter uses Form #1, website contact uses Form #2, partner pages use Forms #3–7, and existing generic contact embeds use Form #8. It migrates contact inbox history into the saved contact form. This site-specific migration is not shipped in the plugin.
 
 The release incorporates published 2.2.0 WooCommerce functionality, which was missing from the old standalone bootstrap/settings files, and preserves the repository's newer API helper methods.
+
+The selected 10up action revision includes dry-run support. An earlier action tag did not honor this input and stopped at missing credentials; it made no SVN commit. Always check the dry-run outcome before publishing.
