@@ -15,7 +15,7 @@ if ($view === 'connection') : ?>
 <h2>API Connection</h2><p>Connect your Yournotify account to sync forms with your lists.</p>
 <form method="post" action="options.php">
 <?php settings_fields('yournotify_subscribers'); ?>
-<table class="form-table"><tr><th><label for="yn_api_key">API Key</label></th><td><input id="yn_api_key" type="password" name="yournotify_api_key" class="regular-text" value="" autocomplete="new-password"><p class="description"><?php echo get_option('yournotify_api_key') ? 'An API key is saved. Leave blank to keep it, or enter a replacement.' : 'Enter your Yournotify API key.'; ?></p></td></tr></table>
+<table class="form-table"><tr><th><label for="yn_api_key">API Key</label></th><td><input id="yn_api_key" type="password" name="yournotify_api_key" class="regular-text" value="" placeholder="<?php echo get_option('yournotify_api_key') ? '****************' : ''; ?>" autocomplete="new-password" aria-describedby="yn-api-key-description"><p id="yn-api-key-description" class="description"><?php echo get_option('yournotify_api_key') ? 'An API key is saved. Leave unchanged to keep it, or enter a replacement.' : 'Enter your Yournotify API key.'; ?></p></td></tr></table>
 <?php submit_button('Save Connection','primary','yn-connection-save'); ?></form>
 <?php return; endif;
 if (!$editing && $view !== 'new'): $forms=Yournotify_Forms::all(); ?>
