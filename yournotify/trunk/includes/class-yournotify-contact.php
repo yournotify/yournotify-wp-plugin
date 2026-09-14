@@ -57,6 +57,18 @@ class Yournotify_Contact_Form {
         ]);
       }
     }
+
+    // Recommended business enquiry fields. These remain ordinary native
+    // fields that administrators can reorder, require, disable, or delete.
+    $recommended = [
+      ['name'=>'telephone','label'=>'Telephone','type'=>'text','required'=>0,'position'=>30],
+      ['name'=>'organisation','label'=>'Organisation','type'=>'text','required'=>0,'position'=>40],
+    ];
+    foreach ($recommended as $field) {
+      $exists = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$fields} WHERE name=%s", $field['name']));
+      if (!$exists) $wpdb->insert($fields, array_merge($field, ['active'=>1]));
+    }
+    $wpdb->query("UPDATE {$fields} SET position=50 WHERE name='message' AND position < 50");
   }
 
   public static function get_active_fields(){

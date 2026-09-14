@@ -28,21 +28,18 @@
 	}
 
 	function gatherData($form) {
-		var name = ($form.find('input[name="name"]').val() || $form.find('.yournotify-subscribe__name-input').val() || '').trim();
-		var email = ($form.find('input[name="email"]').val() || $form.find('.yournotify-subscribe__email-input').val() || '').trim();
-		var tel = ($form.find('input[name="telephone"]').val() || $form.find('.yournotify-subscribe__telephone-input').val() || '').trim();
-		var apiKey = ($form.find('input[name="api_key"]').val() || $form.find('.yournotify-subscribe__key-input').val() || '').trim();
-		var listId = ($form.find('input[name="list_id"]').val() || $form.find('.yournotify-subscribe__list-input').val() || '').trim();
-
+		var name = ($form.find('input[name="name"]').val() || '').trim();
+		var email = ($form.find('input[name="email"]').val() || '').trim();
+		var tel = ($form.find('input[name="telephone"]').val() || '').trim();
 		var data = {
-			action: 'yournotify_subscribe_submit',
-			security: (window.YournotifyVars && YournotifyVars.nonce) ? YournotifyVars.nonce : ($form.find('input[name="_wpnonce"]').val() || ''),
-			name: name,
-			email: email,
-			telephone: tel
-		};
-		if (apiKey) data.api_key = apiKey;
-		if (listId) data.list_id = listId;
+            action: 'yournotify_form_submit',
+            _wpnonce: $form.find('input[name="_wpnonce"]').val() || '',
+            form_id: $form.find('input[name="form_id"]').val() || '',
+            yn_website: $form.find('input[name="yn_website"]').val() || '',
+            name: name,
+            email: email,
+            telephone: tel
+        };
 		return data;
 	}
 
@@ -59,9 +56,11 @@
 		var $notice = ensureNotice($form);
 		renderMessage($notice, '');
 
+		if ($btn.prop('disabled')) return false;
+		if ($form[0].reportValidity && !$form[0].reportValidity()) return false;
 		var data = gatherData($form);
-		if (!data.email) {
-			renderMessage($notice, '<div class="alert alert-danger">Email is required.</div>', true);
+		if (!data.email && !data.telephone) {
+			renderMessage($notice, '<div class="alert alert-danger">Enter an email address or telephone number.</div>', true);
 			return false;
 		}
 
@@ -74,16 +73,16 @@
 			dataType: 'json'
 			}).done(function(resp){
 			if (resp && resp.success) {
-				var msg = (resp.data && resp.data.message) ? resp.data.message : '<div class="alert alert-success">Subscribed successfully.</div>';
-				renderMessage($notice, msg, false);
+				var msg = (resp.data && resp.data.message) ? resp.data.message : 'Subscribed successfully.';
+				$notice.removeClass('yn-error').addClass('yn-success').text(msg);
 							try { $form[0].reset(); } catch(err){}
 			} else {
 			var errMsg = (resp && resp.data && resp.data.message) ? resp.data.message : (window.YournotifyVars && window.YournotifyVars.i18n ? window.YournotifyVars.i18n.generic_error : 'Something went wrong. Please try again.');
-				renderMessage($notice, '<div class="alert alert-danger">'+ errMsg +'</div>', true);
+				$notice.removeClass('yn-success').addClass('yn-error').text(errMsg);
 			}
-		}).fail(function(){
-			var err = (window.YournotifyVars && window.YournotifyVars.i18n) ? window.YournotifyVars.i18n.generic_error : 'Something went wrong. Please try again.';
-			renderMessage($notice, '<div class="alert alert-danger">'+ err +'</div>', true);
+		}).fail(function(xhr){
+			var err = (xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) || ((window.YournotifyVars && window.YournotifyVars.i18n) ? window.YournotifyVars.i18n.generic_error : 'Something went wrong. Please try again.');
+			$notice.removeClass('yn-success').addClass('yn-error').text(err);
 		}).always(function(){
 			setSubmitting($btn, false);
 		});
@@ -93,9 +92,8 @@
 
 	// Submit intercept
 	$(document).on('submit', '.yournotify-subscribe-form', handleSubmit);
-	$(document).on('submit', 'form.yournotify-subscribe', handleSubmit);
 	// Guard: prevent default click submits and route to handler
-	$(document).on('click', '.yournotify-subscribe-form button[type="submit"], .yournotify-subscribe-form input[type="submit"], form.yournotify-subscribe button[type="submit"], form.yournotify-subscribe input[type="submit"]', function(e){
+	$(document).on('click', '.yournotify-subscribe-form button[type="submit"], .yournotify-subscribe-form input[type="submit"]', function(e){
 		e.preventDefault();
 		$(this).closest('form').trigger('submit');
 		return false;

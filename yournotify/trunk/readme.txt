@@ -1,69 +1,88 @@
 === Yournotify ===
 Contributors: yournotify
-Tags: email, newsletter, widget, yournotify, wordpress, form, plugin, woocommerce, smtp
+Tags: email, newsletter, forms, woocommerce, smtp
 Requires at least: 4.6
-Tested up to: 6.7
-Stable tag: 2.1.7
+Requires PHP: 7.4
+Tested up to: 7.0
+Stable tag: 2.3.0
 License: GPLv3 or later
 
-Yournotify WP plugin with integration for WooCommerce and features to support SMTP, drip campaigns, and more for email & SMS marketing.
+Create subscriber forms with separate lists, send WordPress email through Yournotify SMTP, and connect WooCommerce automation.
 
 == Description ==
 
-This plugin registers a custom WordPress widget called **Yournotify**. This widget will allow you to connect to your Yournotify account with your API key and you will be able to select the list you want your visitors to subscribe to.
+Manage Yournotify through three tabs: Forms, SMTP and WooCommerce.
 
-You can also setup integration with your WooCommerce store to capture customers details and sync them directly to account on Yournotify. Works for order confirmation, pending order, uncompleted order with drip campaign feature.
+**Forms**
 
-This widget can be used for all sorts of things, like: newsletter, lead capture, email sequence, and much more!
+Create and manage subscriber forms from a table. Each form has its own name, Yournotify List ID, field settings, button text, success message and active or paused status. Open a form to switch between Settings, Fields and Shortcode.
 
-The Widget will output an email and telephone input field and a submit button, that's all you need to capture your visitor's email address and telephone. Main idea behind this plugin is that's easy and simple to use.
+Configure Name, Email and Telephone fields independently for each form: change labels, placeholders, order, visibility and required status. Require Email or Telephone to collect a contact address. Embed a saved form with `[yournotify_form id="1"]`, replacing 1 with its generated ID. Multiple forms can appear on the same page.
 
-You can also use this plugin as your SMTP to process all your communication via Yournotify SMTP Server.
+Connect your account under Forms > API Connection. API credentials and destination list IDs stay on the server. Subscriptions require API confirmation and preserve the contact's existing list memberships. Contact enquiry field settings are also available under Forms.
+
+**SMTP**
+
+Send WordPress email through smtp.yournotify.com using your Yournotify SMTP credentials and verified sender email.
+
+**WooCommerce**
+
+Connect your store's customer and order automation to Yournotify. Existing WooCommerce configuration remains available in its own tab.
 
 == External service ==
 
-• This plugin uses external service (https://yournotify.com) via AJAX to pull your contact list, we use these data to populate your admin list selection for your newsletter subscribers.
-• The link to the external service: https://yournotify.com
-• The link to our data privacy policy page with information what we use your data for: https://yournotify.com/privacy-policy
+Yournotify is an external service. A Yournotify account and API key are needed for subscriber forms. When a visitor submits a form, the plugin sends the enabled contact fields (name, email and/or telephone) and the form's destination list ID to the Yournotify API to add or update that contact. List access is checked before submission. Account import notifications follow your Yournotify settings.
+
+SMTP sends WordPress email through Yournotify when enabled. WooCommerce integration sends customer and order information when configured.
+
+Service: https://yournotify.com
+Privacy policy: https://yournotify.com/privacy-policy
 
 == Installation ==
 
-**From your WordPress dashboard**
-
-1. Visit 'Plugins > Add New',
-2. Search for 'Yournotify' and install the plugin,
-3. Activate 'Yournotify' from your Plugins page.
-
-**From WordPress.org**
-
-1. Download 'Yournotify'.
-2. Upload the 'yournotify' directory to your '/wp-content/plugins/' directory, using your favorite method (ftp, sftp, scp, etc...)
-3. Activate 'Yournotify' from your Plugins page.
-
-**Once the plugin is activated you will find the widget (Yournotify) in Appearance -> Widgets or in your page builder, if it supports widgets**
+1. Install and activate Yournotify from Plugins > Add New, or upload the plugin ZIP.
+2. Open Yournotify > Forms > API Connection and save your API key.
+3. Select Add New Form. Enter a name and an existing Yournotify List ID.
+4. Configure the form's fields, button text and success message, then create the form.
+5. Copy its `[yournotify_form id="1"]` shortcode into a page, post or Shortcode block, using the ID shown in the form editor.
+6. Configure SMTP and WooCommerce in their respective tabs as needed.
 
 == Frequently Asked Questions ==
 
-= How do I disable the default widget form styles? =
+= Can forms subscribe to different lists? =
 
-You can do that easily with a help of custom WP filter. Please add this code to your theme:
+Yes. Each saved form has its own List ID. Editing one form does not change another form's settings.
 
-`add_filter( 'yournotify/disable_frontend_styles', '__return_true' );`
+= Can I create a telephone-only form? =
 
-= Does this plugin support shortcode? =
+Yes. In Fields, enable and require Telephone, then disable Email if you do not need it. At least Email or Telephone must be enabled and required.
 
-Yes. You can use the following on any page or post:
+= What changed for existing subscriber shortcodes? =
 
-`[yournotify_optin_form]`
+Version 2.3.0 removes `[yournotify_subscribe]` and global default-list routing. Create a saved form and replace old embeds with the exact `[yournotify_form id="N"]` shortcode shown in its editor. The old shortcode is not registered and there is no fallback or automatic shortcode replacement. Missing, invalid and paused form IDs do not accept submissions. Refresh cached form pages after updating.
 
+= Where are contact enquiry settings? =
 
-== Screenshots ==
+Open Forms > Contact Form to manage fields for `[yournotify_contact]`. Existing contact enquiries, SMTP and WooCommerce settings are retained.
 
-1. Widget settings
-2. Widget frontend with basic design
-3. Widget frontend with styled design
+== Upgrade Notice ==
+
+= 2.3.0 =
+Breaking subscriber-form change: replace `[yournotify_subscribe]` with a saved `[yournotify_form id="N"]`. The default-list form and all subscriber fallback routing are removed. Create forms under Yournotify > Forms and refresh cached pages.
 
 == Changelog ==
+
+= 2.3.0 =
+* Organize settings into Forms, SMTP and WooCommerce.
+* Add a forms table and separate Settings, Fields and Shortcode editor sections.
+* Save independent List IDs, field labels, placeholders, ordering, visibility, required rules and messages for each form.
+* Add the explicit `[yournotify_form id="N"]` shortcode; remove the legacy subscriber shortcode and default-list fallback.
+* Verify subscriptions through the API, preserve other list memberships, and keep credentials server-side.
+* Isolate per-form validation, nonces and AJAX state.
+* Preserve published WooCommerce features and contact enquiry field controls.
+
+= 2.2.0 =
+* Add WooCommerce automation settings, event storage and integration.
 
 = 2.1.7 =
 * Route plugin email sends through wp_mail() when SMTP override is enabled.

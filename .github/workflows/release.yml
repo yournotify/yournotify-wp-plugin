@@ -2,10 +2,70 @@ name: Release to WordPress.org
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Plugin version matching the PHP header and stable tag
+        required: true
+        default: '2.3.0'
+      dry_run:
+        description: Prepare the SVN release without publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-org-release
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo "Use 10up/action-wordpress-plugin-deploy here once SVN secrets are configured."
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Validate release versions and PHP
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 scripts/validate-release.py
+          find yournotify/trunk -name '*.php' -print0 | xargs -0 -n1 php -l
+          node --check yournotify/trunk/assets/js/frontend.js
+          node --check yournotify/trunk/assets/js/forms-admin.js
+      - name: Check publishing credentials
+        if: ${{ !inputs.dry_run }}
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        run: |
+          test -n "$SVN_USERNAME" || { echo 'Missing repository secret SVN_USERNAME'; exit 1; }
+          test -n "$SVN_PASSWORD" || { echo 'Missing repository secret SVN_PASSWORD'; exit 1; }
+      - name: Publish release to WordPress.org SVN
+        id: release
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        with:
+          generate-zip: true
+          dry-run: ${{ inputs.dry_run }}
+        env:
+          SLUG: yournotify
+          VERSION: ${{ inputs.version }}
+          BUILD_DIR: yournotify/trunk
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yournotify-${{ inputs.version }}
+          path: ${{ steps.release.outputs.zip-path }}
+          if-no-files-found: error
+      - name: Release status
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = true ]; then
+            echo 'SVN release prepared only; nothing published.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'SVN commit completed. Check WordPress.org release confirmation, then verify the public plugin version and download.' >> "$GITHUB_STEP_SUMMARY"
+          fi

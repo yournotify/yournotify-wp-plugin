@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Yournotify WP Plugin
  * Plugin URI: https://yournotify.com
- * Description: Yournotify WP Plugin — SMTP, Subscriber Form, Contact Form.
- * Version: 2.1.7
+ * Description: Yournotify WP Plugin — SMTP, Subscriber Form, Contact Form, WooCommerce automation.
+ * Version: 2.3.0
  * Author: Yournotify
  * Author URI: https://yournotify.com
  * License: GPL2
@@ -37,7 +37,7 @@ add_action('phpmailer_init', function($phpmailer){
 
 // Frontend assets (form AJAX + styles)
 add_action('wp_enqueue_scripts', function(){
-    $ver = '2.0.9';
+    $ver = '2.3.0';
     $base = plugin_dir_url(__FILE__);
     // CSS (optional but available in assets)
     wp_enqueue_style('yournotify-frontend-css', $base . 'assets/css/main.css', [], $ver);
@@ -46,7 +46,6 @@ add_action('wp_enqueue_scripts', function(){
     // Localize essentials for AJAX
     wp_localize_script('yournotify-frontend-js', 'YournotifyVars', [
         'ajax_url' => admin_url('admin-ajax.php'),
-        'nonce'    => wp_create_nonce('yournotify_subscribe'),
         'i18n'     => [
             'loading' => __('Submitting…','yournotify'),
             'generic_error' => __('Something went wrong. Please try again.','yournotify'),
@@ -64,10 +63,26 @@ require_once __DIR__ . '/includes/class-yournotify-subscription.php';
 require_once __DIR__ . '/includes/class-yournotify-automation.php';
 require_once __DIR__ . '/includes/class-yournotify-drip.php';
 require_once __DIR__ . '/includes/class-yournotify-woocommerce.php';
+new Yournotify_WooCommerce();
+
+add_action('init', function () {
+    if (version_compare((string) get_option('yournotify_contact_schema_version', '0'), '2.2.1', '<')) {
+        Yournotify_Contact_Form::activate();
+        update_option('yournotify_contact_schema_version', '2.2.1', false);
+    }
+}, 5);
 // Activation hook for DB tables
 if (function_exists('register_activation_hook')) {
-    register_activation_hook(__FILE__, ['Yournotify_Contact_Form','activate']);
+    register_activation_hook(__FILE__, function(){
+        Yournotify_Contact_Form::activate();
+        if (class_exists('Yournotify_WooCommerce')) Yournotify_WooCommerce::activate();
+    });
 }
+
+// Form editor tabs.
+add_action('admin_enqueue_scripts', function ($hook) {
+    if ($hook === 'toplevel_page_yournotify') wp_enqueue_script('yournotify-forms-admin', plugin_dir_url(__FILE__) . 'assets/js/forms-admin.js', [], '2.3.0', true);
+});
 
 // Admin
 if (is_admin()) {
@@ -76,8 +91,7 @@ if (is_admin()) {
     });
 
     add_action('admin_init', function(){
-        register_setting('yournotify_subscribers','yournotify_list_id', ['type'=>'string','sanitize_callback'=>function($v){return is_string($v)?trim($v):'';} ]);
-        register_setting('yournotify_subscribers','yournotify_api_key', ['type'=>'string','sanitize_callback'=>function($v){return is_string($v)?trim($v):'';} ]);
+        register_setting('yournotify_subscribers','yournotify_api_key', ['type'=>'string','sanitize_callback'=>function($v){ $value = is_string($v) ? trim($v) : ''; return $value !== '' ? $value : get_option('yournotify_api_key', ''); } ]);
     // Removed: Double Opt-in and Success Redirect settings
 
         register_setting('yournotify_smtp','yournotify_smtp_enable', ['type'=>'boolean','sanitize_callback'=>function($v){
@@ -98,6 +112,9 @@ if (is_admin()) {
             return $email ?: '';
         }]);
         register_setting('yournotify_smtp','yournotify_smtp_from_name',  ['type'=>'string','sanitize_callback'=>function($v){ return is_string($v)? trim($v):''; }]);
+        if (class_exists('Yournotify_WooCommerce')) {
+            Yournotify_WooCommerce::register_settings();
+        }
     });
 
     if (!function_exists('yournotify_settings_page_router')) {

@@ -5,9 +5,7 @@ if (!defined('ABSPATH')) {
 
 class Yournotify_Subscription {
     public function add_contact($name, $email, $telephone, $selected_list_id = null) {
-        if (is_null($selected_list_id)) {
-            $selected_list_id = get_option('yournotify_list_id');
-        }
+        if (!is_scalar($selected_list_id) || !preg_match('/^[1-9][0-9]*$/', (string) $selected_list_id)) return false;
 
         $payload = array(
             'name'      => $name,
