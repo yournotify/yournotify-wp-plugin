@@ -6,7 +6,7 @@ on:
       version:
         description: Plugin version matching the PHP header and stable tag
         required: true
-        default: '2.3.0'
+        default: '2.4.0'
       dry_run:
         description: Prepare the SVN release without publishing
         type: boolean
@@ -35,6 +35,8 @@ jobs:
           find yournotify/trunk -name '*.php' -print0 | xargs -0 -n1 php -l
           node --check yournotify/trunk/assets/js/frontend.js
           node --check yournotify/trunk/assets/js/forms-admin.js
+          node --check yournotify/trunk/assets/js/ads-mount.js
+          node --check yournotify/trunk/assets/js/ads-editor.js
       - name: Check publishing credentials
         if: ${{ !inputs.dry_run }}
         env:

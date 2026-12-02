@@ -4,7 +4,7 @@ Tags: email, newsletter, forms, woocommerce, smtp
 Requires at least: 4.6
 Requires PHP: 7.4
 Tested up to: 7.0
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv3 or later
 
 Build custom forms, collect submissions, sync Yournotify lists, send email notifications, and connect SMTP and WooCommerce.
@@ -70,10 +70,20 @@ The submission stays saved under its form. The visitor sees a delivery error and
 
 == Upgrade Notice ==
 
+= 2.4.0 =
+Ads placements are optional and disabled until configured. Enter a publisher public key, never an account API key. Existing standalone Ads settings are retained; deactivate the standalone adapter to use the integrated blocks.
+
+
 = 2.3.0 =
 Breaking form change: replace `[yournotify_subscribe]` and `[yournotify_contact]` with saved `[yournotify_form id="N"]` forms. Legacy shortcodes and default-list routing are removed. Configure fields and optional destinations under Yournotify > Forms, then refresh cached pages.
 
 == Changelog ==
+
+= 2.4.0 =
+* Adds the Ads settings tab, opt-in article/page/homepage placements, a dynamic editor block and shortcode.
+* Uses the shared Yournotify publisher SDK for ad delivery, measurement and earnings. Test mode is enabled by default.
+* Keeps existing Forms, SMTP and WooCommerce settings unchanged.
+
 
 = 2.3.0 =
 * Organize settings into Forms, SMTP and WooCommerce.
@@ -107,3 +117,11 @@ Breaking form change: replace `[yournotify_subscribe]` and `[yournotify_contact]
 *Updated Date - 17 Feburary 2025*
 
 * New version!
+
+== Publisher Ads service ==
+
+The optional Ads feature loads https://cdn.yournotify.com/ads/v1/sdk.js and connects to https://api.yournotify.com/ads/network/ for ad delivery and measurement. Requests include the publisher property/placement, page topics, browser connection information and view/click events. No subscriber fields or private account API key are supplied by this adapter. Anonymous visitor persistence is off unless enabled by the publisher with the necessary consent. Test mode creates no advertiser charges or publisher earnings.
+
+Service: https://yournotify.com/
+Privacy: https://yournotify.com/privacy-policy/
+Terms: https://yournotify.com/terms/
