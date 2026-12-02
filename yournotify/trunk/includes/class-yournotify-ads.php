@@ -10,7 +10,7 @@ class Yournotify_Ads {
             // Preserve installations of the earlier standalone adapter until it is deactivated.
             if (function_exists('yna_placement')) return;
             add_shortcode('yournotify_ad', [__CLASS__,'render']);
-            wp_register_script('yournotify-ad-editor', plugins_url('../assets/js/ads-editor.js', __FILE__), ['wp-blocks','wp-element','wp-components','wp-block-editor','wp-i18n'], '2.4.0', true);
+            wp_register_script('yournotify-ad-editor', plugins_url('../assets/js/ads-editor.js', __FILE__), ['wp-blocks','wp-element','wp-components','wp-block-editor','wp-i18n'], '2.4.1', true);
             register_block_type('yournotify/ad', ['api_version'=>3,'editor_script'=>'yournotify-ad-editor','attributes'=>['placement'=>['type'=>'string','default'=>'article']], 'render_callback'=>[__CLASS__,'render']]);
             add_filter('the_content', [__CLASS__,'content'], 20);
         });
@@ -19,7 +19,7 @@ class Yournotify_Ads {
         $input = is_array($input) ? $input : [];
         $old = get_option(self::OPTION, []);
         $key = trim((string)($input['publicKey'] ?? ''));
-        if ($key !== '' && !preg_match('/^[A-Za-z0-9_-]{8,200}$/', $key)) {
+        if ($key !== '' && !preg_match('/^yn_pub_[a-f0-9]{36}$/', $key)) {
             add_settings_error(self::OPTION,'key','Enter the publisher public key from your property.');
             return $old;
         }
@@ -38,9 +38,9 @@ class Yournotify_Ads {
         $s = get_option(self::OPTION, []);
         $name = sanitize_key($attributes['placement'] ?? 'article');
         $placement = $s['placements'][$name] ?? '';
-        if (empty($s['enabled']) || empty($s['publicKey']) || !$placement || is_feed()) return '';
+        if (empty($s['enabled']) || !preg_match('/^yn_pub_[a-f0-9]{36}$/', (string)($s['publicKey'] ?? '')) || !$placement || is_feed()) return '';
         wp_enqueue_script('yournotify-publisher-sdk','https://cdn.yournotify.com/ads/v1/sdk.js',[],null,true);
-        wp_enqueue_script('yournotify-publisher-mount',plugins_url('../assets/js/ads-mount.js',__FILE__),['yournotify-publisher-sdk'],'2.4.0',true);
+        wp_enqueue_script('yournotify-publisher-mount',plugins_url('../assets/js/ads-mount.js',__FILE__),['yournotify-publisher-sdk'],'2.4.1',true);
         $categories = is_singular('post') ? wp_get_post_categories(get_queried_object_id(), ['fields'=>'names']) : [];
         $tags = is_singular('post') ? wp_get_post_tags(get_queried_object_id(), ['fields'=>'names']) : [];
         $config = ['publicKey'=>$s['publicKey'],'test'=>!isset($s['test']) || $s['test'] !== false,'persistViewer'=>!empty($s['persistViewer']),

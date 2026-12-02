@@ -4,7 +4,7 @@ Tags: email, newsletter, forms, woocommerce, smtp
 Requires at least: 4.6
 Requires PHP: 7.4
 Tested up to: 7.0
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 License: GPLv3 or later
 
 Build custom forms, collect submissions, sync Yournotify lists, send email notifications, and connect SMTP and WooCommerce.
@@ -78,6 +78,10 @@ Ads placements are optional and disabled until configured. Enter a publisher pub
 Breaking form change: replace `[yournotify_subscribe]` and `[yournotify_contact]` with saved `[yournotify_form id="N"]` forms. Legacy shortcodes and default-list routing are removed. Configure fields and optional destinations under Yournotify > Forms, then refresh cached pages.
 
 == Changelog ==
+
+= 2.4.1 =
+* Validates the publisher public-key format before saving or rendering ads, preventing private credentials from being output if pasted into the public-key field.
+
 
 = 2.4.0 =
 * Adds the Ads settings tab, opt-in article/page/homepage placements, a dynamic editor block and shortcode.

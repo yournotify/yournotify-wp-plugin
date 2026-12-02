@@ -3,12 +3,12 @@ if (!defined('ABSPATH') || strpos(home_url(), '127.0.0.1') === false) throw new 
 function yn_ad_assert($condition,$message) {if(!$condition)throw new Exception($message);}
 $old=get_option('yournotify_ads',null);
 try {
- $settings=Yournotify_Ads::sanitize(['publicKey'=>'yn_public_test_key','enabled'=>'1','test'=>'1','placements'=>['article'=>'placement_test','manual'=>'manual_test'],'articles'=>'1']);
+ $settings=Yournotify_Ads::sanitize(['publicKey'=>'yn_pub_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','enabled'=>'1','test'=>'1','placements'=>['article'=>'placement_test','manual'=>'manual_test'],'articles'=>'1']);
  yn_ad_assert($settings['test']===true && $settings['persistViewer']===false,'Safe defaults');
  update_option('yournotify_ads',$settings);
  $html=do_shortcode('[yournotify_ad placement="manual"]');
  yn_ad_assert(strpos($html,'manual_test')!==false,'Shortcode placement');
- yn_ad_assert(strpos($html,'yn_public_test_key')!==false,'Public key rendered');
+ yn_ad_assert(strpos($html,'yn_pub_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')!==false,'Public key rendered');
  yn_ad_assert(strpos($html,'&quot;test&quot;:true')!==false,'Test mode rendered');
  yn_ad_assert(wp_script_is('yournotify-publisher-sdk','enqueued'),'Shared SDK enqueued');
  yn_ad_assert(wp_script_is('yournotify-publisher-mount','enqueued'),'Adapter enqueued');
