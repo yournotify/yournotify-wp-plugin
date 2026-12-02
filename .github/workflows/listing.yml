@@ -1,0 +1,38 @@
+name: Update WordPress.org listing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-org-release
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare listing metadata only
+        run: |
+          cp yournotify/trunk/readme.txt readme.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, urllib.request
+          local = Path('readme.txt').read_text()
+          version = re.search(r'^Stable tag: (\S+)', local, re.M).group(1)
+          with urllib.request.urlopen('https://plugins.svn.wordpress.org/yournotify/trunk/readme.txt', timeout=30) as response:
+              live = response.read().decode()
+          assert f'Stable tag: {version}\n' in live, 'Listing updates must not change the published version'
+          print(f'Updating listing for existing release {version}; no plugin code will be published.')
+          PY
+      - name: Publish cover and readme through WordPress.org SVN
+        uses: 10up/action-wordpress-plugin-asset-update@2480306f6f693672726d08b5917ea114cb2825f7
+        env:
+          SLUG: yournotify
+          ASSETS_DIR: yournotify/assets
+          IGNORE_OTHER_FILES: true
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}

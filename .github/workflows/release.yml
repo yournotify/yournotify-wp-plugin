@@ -32,6 +32,7 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
           python3 scripts/validate-release.py
+          python3 scripts/test-distribution.py
           find yournotify/trunk -name '*.php' -print0 | xargs -0 -n1 php -l
           node --check yournotify/trunk/assets/js/frontend.js
           node --check yournotify/trunk/assets/js/forms-admin.js
@@ -55,6 +56,7 @@ jobs:
           SLUG: yournotify
           VERSION: ${{ inputs.version }}
           BUILD_DIR: yournotify/trunk
+          ASSETS_DIR: yournotify/assets
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
       - uses: actions/upload-artifact@v4
@@ -62,6 +64,22 @@ jobs:
           name: yournotify-${{ inputs.version }}
           path: ${{ steps.release.outputs.zip-path }}
           if-no-files-found: error
+      - name: Verify normal WordPress update distribution
+        if: ${{ !inputs.dry_run }}
+        id: distribution
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set +e
+          python3 scripts/check-distribution.py "$RELEASE_VERSION" | tee distribution-status.txt
+          result=${PIPESTATUS[0]}
+          set -e
+          cat distribution-status.txt >> "$GITHUB_STEP_SUMMARY"
+          if [ "$result" = 2 ]; then
+            echo '::warning::Package published; normal update distribution is pending. WordPress may hold new releases for security review. Recheck the update feed before calling the rollout complete.'
+          elif [ "$result" != 0 ]; then
+            exit "$result"
+          fi
       - name: Release status
         env:
           DRY_RUN: ${{ inputs.dry_run }}
@@ -69,5 +87,5 @@ jobs:
           if [ "$DRY_RUN" = true ]; then
             echo 'SVN release prepared only; nothing published.' >> "$GITHUB_STEP_SUMMARY"
           else
-            echo 'SVN commit completed. Check WordPress.org release confirmation, then verify the public plugin version and download.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'SVN package published. The distribution check above determines whether existing installations are being offered the update; a downloadable ZIP is not proof of rollout completion.' >> "$GITHUB_STEP_SUMMARY"
           fi

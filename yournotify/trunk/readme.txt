@@ -7,11 +7,13 @@ Tested up to: 7.0
 Stable tag: 2.4.1
 License: GPLv3 or later
 
-Build custom forms, collect submissions, sync Yournotify lists, send email notifications, and connect SMTP and WooCommerce.
+Connect WordPress to Yournotify: custom forms, contact syncing, SMTP email, WooCommerce automation and publisher ad placements.
 
 == Description ==
 
-Manage Yournotify through three tabs: Forms, SMTP and WooCommerce.
+Yournotify provides marketing and communication infrastructure for African businesses. Acquire, engage and retain customers through connected messaging, automation and measurement.
+
+This WordPress plugin connects your website through four tabs: **Forms, SMTP, WooCommerce and Ads**. The wider Yournotify platform supports Email, SMS, WhatsApp, Voice, Calls, Rewards, Lead generation, Ads, Referrals, Automation and Attribution. These services are managed in your Yournotify account; availability depends on your plan and configuration.
 
 **Forms**
 
@@ -31,6 +33,12 @@ Send WordPress email through smtp.yournotify.com using your Yournotify SMTP cred
 
 Connect your store's customer and order automation to Yournotify. Existing WooCommerce configuration remains available in its own tab.
 
+**Publisher Ads**
+
+Connect your website to the Yournotify publisher network using your property's public key and placement IDs. Choose automatic placements before or after articles, after page content, or before homepage content. For precise placement, insert the Yournotify Ad editor block or `[yournotify_ad placement="manual"]` shortcode.
+
+Ads are optional and disabled until configured. Test mode is enabled by default and generates no advertiser charges or publisher earnings. Register your website in Yournotify, configure the corresponding placements, preview your pages, then disable test mode when you are ready for live delivery. Use a publisher public key, never a private account API key.
+
 == External service ==
 
 Yournotify is an external service. When a form has a List ID configured, the plugin verifies list access and sends its collected contact details and custom attributes to the Yournotify API to add or update the contact. Existing list memberships are preserved. A Yournotify account and API key are required for list sync. Account import notifications follow your Yournotify settings.
@@ -49,6 +57,7 @@ Privacy policy: https://yournotify.com/privacy-policy
 5. Create the form and copy its `[yournotify_form id="N"]` shortcode into a page, post, widget or Shortcode block.
 6. Open that form's Submissions section to see collected responses.
 7. Configure SMTP and WooCommerce in their respective tabs as needed.
+8. To display publisher ads, create your website property and placements at https://web.yournotify.com/publisher/properties. Under Yournotify > Ads, enter the publisher public key and placement IDs, enable the required locations, then test before switching to live mode.
 
 == Frequently Asked Questions ==
 
@@ -59,6 +68,18 @@ Yes. Each form owns its fields, settings, destinations and submissions. You can 
 = Do all forms need a List ID? =
 
 No. A List ID is optional and is only used when you want to sync collected contacts to Yournotify. Require an Email or Telephone field for list sync. Other forms can collect any supported fields without either contact field.
+
+= Is a Yournotify account required? =
+
+Standalone forms can store submissions in WordPress without a Yournotify account. Contact syncing, Yournotify SMTP, connected WooCommerce automation and publisher ads require the corresponding Yournotify account configuration. Messaging and other paid platform services have their own usage charges and plan requirements.
+
+= Can I control where ads appear? =
+
+Yes. Use the automatic placement options, the Yournotify Ad editor block, or the `[yournotify_ad placement="manual"]` shortcode. Placements must match those configured for your publisher property. Test mode does not generate charges or earnings.
+
+= How do plugin updates arrive? =
+
+Releases are published to WordPress.org and delivered through WordPress's normal plugin update mechanism. Enable auto-updates under Plugins if you want WordPress to install future releases automatically. New releases may briefly await WordPress.org review before an update is offered.
 
 = What changed for existing shortcodes? =
 
