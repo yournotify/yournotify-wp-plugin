@@ -4,7 +4,7 @@ Tags: email, newsletter, forms, woocommerce, smtp
 Requires at least: 4.6
 Requires PHP: 7.4
 Tested up to: 7.0
-Stable tag: 2.4.1
+Stable tag: 2.4.2
 License: GPLv3 or later
 
 Connect WordPress to Yournotify: custom forms, contact syncing, SMTP email, WooCommerce automation and publisher ad placements.
@@ -99,6 +99,10 @@ Ads placements are optional and disabled until configured. Enter a publisher pub
 Breaking form change: replace `[yournotify_subscribe]` and `[yournotify_contact]` with saved `[yournotify_form id="N"]` forms. Legacy shortcodes and default-list routing are removed. Configure fields and optional destinations under Yournotify > Forms, then refresh cached pages.
 
 == Changelog ==
+
+= 2.4.2 =
+* Preserve existing publisher article and directory placements when switching from the standalone Ads plugin.
+* Avoid inserting an additional automatic ad into content containing a manual ad.
 
 = 2.4.1 =
 * Validates the publisher public-key format before saving or rendering ads, preventing private credentials from being output if pasted into the public-key field.
