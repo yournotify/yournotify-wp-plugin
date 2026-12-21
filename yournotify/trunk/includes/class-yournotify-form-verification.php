@@ -45,6 +45,9 @@ class Yournotify_Form_Verification {
         } finally {delete_option($lock);}
     }
     public static function send($id) {
+        return Yournotify_Form_Tools::lock('delivery:'.$id,function()use($id){return self::send_locked($id);});
+    }
+    private static function send_locked($id) {
         global $wpdb;$row=self::row($id);$data=json_decode($row['data']??'{}',true);$v=$data['verification']??[];
         if(!$row||$row['verification_status']!=='pending')return new WP_Error('verification','Submission is not awaiting confirmation.');
         if(!empty($v['last_sent'])&&$v['last_sent']>time()-60)return new WP_Error('wait','Please wait a minute before requesting another confirmation email.');
@@ -74,6 +77,9 @@ class Yournotify_Form_Verification {
         return self::process($id);
     }
     public static function process($id) {
+        return Yournotify_Form_Tools::lock('delivery:'.$id,function()use($id){return self::process_locked($id);});
+    }
+    private static function process_locked($id) {
         global $wpdb;$lock='yn_verify_'.$id;
         if(!add_option($lock,time(),'','no')){if((int)get_option($lock)<time()-120)delete_option($lock);return new WP_Error('busy','Your confirmation is being processed. Please try again in a moment.');}
         try {

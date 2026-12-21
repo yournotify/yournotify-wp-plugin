@@ -43,7 +43,7 @@ class Yournotify_Form_Tools {
         try {return $callback();} finally {$wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)',$name));}
     }
     public static function process_record($submission,$id) {
-        return self::lock('record:'.$id,function()use($submission,$id){
+        return self::lock('delivery:'.$id,function()use($submission,$id){
             global $wpdb;
             $row=Yournotify_Form_Verification::row($id);$data=json_decode($row['data']??'{}',true);
             if (!empty($data['record_processed'])) return true;
@@ -69,21 +69,24 @@ class Yournotify_Form_Tools {
         global $wpdb;$table=Yournotify_Form_Submissions::table();
         // Scan in bounded pages; exact address comparison avoids substring matches.
         $rows=$wpdb->get_results($wpdb->prepare("SELECT id,form_id,data FROM $table ORDER BY id LIMIT 100 OFFSET %d",(max(1,(int)$page)-1)*100),ARRAY_A);
-        $items=[];$removed=false;
+        $items=[];$removed=false;$retained=false;
         foreach ($rows as $row) {
             $data=json_decode($row['data'],true)?:[];$matches=false;
             foreach (($data['values']??[]) as $value) if (is_string($value)&&strtolower(trim($value))===strtolower($email)) $matches=true;
             if (!$matches) continue;
             if ($erase) {
                 // Keep row IDs while paging to avoid skipping later matching submissions.
-                self::cancel((int)$row['id']);
-                $wpdb->update($table,['data'=>'{}','verification_status'=>'erased','verification_key'=>null,'request_key'=>null,'list_status'=>'erased','notification_status'=>'erased','receipt_status'=>'erased'],['id'=>$row['id']]);$removed=true;
+                $result=self::lock('delivery:'.$row['id'],function()use($wpdb,$table,$row){
+                    self::cancel((int)$row['id']);
+                    return $wpdb->update($table,['data'=>'{}','verification_status'=>'erased','verification_key'=>null,'request_key'=>null,'list_status'=>'erased','notification_status'=>'erased','receipt_status'=>'erased'],['id'=>$row['id']]);
+                });
+                if (is_wp_error($result)||$result===false) $retained=true;else $removed=true;
             } else {
                 $fields=[];foreach (($data['values']??[]) as $key=>$value) $fields[]=['name'=>$data['labels'][$key]??$key,'value'=>is_scalar($value)?(string)$value:wp_json_encode($value)];
                 $items[]=['group_id'=>'yournotify-forms','group_label'=>'Yournotify form submissions','item_id'=>'yournotify-submission-'.$row['id'],'data'=>$fields];
             }
         }
-        return $erase?['items_removed'=>$removed,'items_retained'=>false,'messages'=>[],'done'=>count($rows)<100]:['data'=>$items,'done'=>count($rows)<100];
+        return $erase?['items_removed'=>$removed,'items_retained'=>$retained,'messages'=>$retained?['A submission is being processed. Please retry erasure.']:[],'done'=>count($rows)<100]:['data'=>$items,'done'=>count($rows)<100];
     }
     public static function cancel($id) {
         foreach (['yournotify_retry_receipt','yournotify_retry_list_sync','yournotify_retry_notification'] as $hook) wp_clear_scheduled_hook($hook,[$id]);
@@ -94,7 +97,7 @@ class Yournotify_Form_Tools {
             if (empty($form['retention_days'])) continue;
             $cutoff=wp_date('Y-m-d H:i:s',time()-(int)$form['retention_days']*DAY_IN_SECONDS,wp_timezone());
             $ids=$wpdb->get_col($wpdb->prepare('SELECT id FROM '.Yournotify_Form_Submissions::table()." WHERE form_id=%d AND created_at<%s AND list_status NOT IN ('pending','awaiting_email') AND notification_status NOT IN ('pending','awaiting_email') AND receipt_status NOT IN ('pending','awaiting_email') ORDER BY id LIMIT 100",$form['id'],$cutoff));
-            foreach ($ids as $id) {self::cancel((int)$id);$wpdb->delete(Yournotify_Form_Submissions::table(),['id'=>$id]);}
+            foreach ($ids as $id) self::lock('delivery:'.$id,function()use($wpdb,$id){self::cancel((int)$id);$wpdb->delete(Yournotify_Form_Submissions::table(),['id'=>$id]);});
         }
     }
 }

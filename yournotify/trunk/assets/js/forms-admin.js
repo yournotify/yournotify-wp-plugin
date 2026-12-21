@@ -67,13 +67,24 @@
         if (panel && panel.hidden) activate(tabs.find(function (tab) { return tab.getAttribute('aria-controls') === panel.id; }));
     }, true);
     var list = document.getElementById('yn-fields-list');
+    function refreshEmailFields() {
+        var picker=document.getElementById('yn-confirm-field');if(!picker)return;
+        var selected=picker.value;picker.replaceChildren();
+        editor.querySelectorAll('#yn-fields-list .yn-field-editor').forEach(row=>{
+            if(row.querySelector('[data-field-type]').value!=='email')return;
+            var key=row.querySelector('input[name$="[name]"]').value,label=row.querySelector('input[name$="[label]"]').value;
+            if(key)picker.add(new Option(label||key,key,false,key===selected));
+        });
+    }
+    editor.addEventListener('input',event=>{if(event.target.matches('input[name$="[name]"],input[name$="[label]"]'))refreshEmailFields();});
     function updateRow(row) {
         row.querySelector('.yn-phone-country').hidden = row.querySelector('[data-field-type]').value !== 'international_tel';
+        refreshEmailFields();
         row.querySelector('.yn-select-options').hidden = !['select','multiselect'].includes(row.querySelector('[data-field-type]').value);
     }
     Array.from(list.querySelectorAll('.yn-field-editor')).forEach(updateRow);
     list.addEventListener('change', function (event) { if (event.target.matches('[data-field-type]')) updateRow(event.target.closest('.yn-field-editor')); });
-    list.addEventListener('click', function (event) { if (event.target.matches('[data-remove-field]')) event.target.closest('.yn-field-editor').remove(); });
+    list.addEventListener('click', function (event) { if (event.target.matches('[data-remove-field]')) {event.target.closest('.yn-field-editor').remove();refreshEmailFields();} });
     var sequence = 0;
     document.getElementById('yn-add-field').addEventListener('click', function () {
         var fragment = document.getElementById('yn-new-field-template').content.cloneNode(true);

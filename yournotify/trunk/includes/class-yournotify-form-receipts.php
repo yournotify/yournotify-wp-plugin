@@ -9,6 +9,9 @@ class Yournotify_Form_Receipts {
         return ['email'=>$email,'subject'=>sanitize_text_field($form['receipt_subject']?:get_bloginfo('name').' — Submission received'),'message'=>trim($form['receipt_message']??'') ?: 'Thank you. We have received your submission.','rows'=>Yournotify_Form_Email::rows($submission),'attempts'=>0];
     }
     public static function send($record_id) {
+        return Yournotify_Form_Tools::lock('delivery:'.$record_id,function()use($record_id){return self::send_locked($record_id);});
+    }
+    private static function send_locked($record_id) {
         global $wpdb;$record_id=absint($record_id);$lock='yournotify_receipt_lock_'.$record_id;
         if(!add_option($lock,time(),'','no')){if((int)get_option($lock)<time()-120)delete_option($lock);return;}
         try{

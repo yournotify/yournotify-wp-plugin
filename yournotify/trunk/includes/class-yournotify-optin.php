@@ -163,6 +163,12 @@ function yournotify_handle_form_submission() {
     }
     $record = Yournotify_Form_Submissions::record($submission);
     if (is_wp_error($record)) wp_send_json_error(['message' => $record->get_error_message()], 500);
+    $saved_record=Yournotify_Form_Verification::row($record);
+    $saved_data=json_decode($saved_record['data']??'{}',true);
+    if (!empty($saved_data['delivery'])) {
+        $submission=$saved_data['delivery'];
+        $submission['api_key']=get_option('yournotify_api_key','');
+    }
     $processed=Yournotify_Form_Tools::process_record($submission,$record);
     if(is_wp_error($processed))wp_send_json_error(['message'=>$processed->get_error_message()],500);
     $sent = Yournotify_Form_Submissions::deliver($submission, $record);

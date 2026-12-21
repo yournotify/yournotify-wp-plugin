@@ -60,6 +60,7 @@ if (!empty($_GET['form_saved'])) echo '<div class="notice notice-success is-dism
 <tr><th><label for="yn-receipt-message">Receipt message</label></th><td><textarea id="yn-receipt-message" name="receipt_message" class="large-text" rows="3" maxlength="2000"><?php echo esc_textarea($form['receipt_message']??''); ?></textarea><p class="description">Followed by the submission reference and a copy of the submitted fields. </p></td></tr>
 <tr><th><label for="yn-form-button">Button text <span aria-hidden="true">*</span></label></th><td><input id="yn-form-button" name="button_text" class="regular-text" maxlength="120" required value="<?php echo esc_attr($form['button_text']); ?>"></td></tr>
 <tr><th><label for="yn-form-success">Success message <span aria-hidden="true">*</span></label></th><td><textarea id="yn-form-success" name="success_message" class="large-text" rows="3" maxlength="1000" required><?php echo esc_textarea($form['success_message']); ?></textarea></td></tr>
+<tr><th>Keep submissions</th><td><input type="number" min="0" max="3650" name="retention_days" value="<?php echo (int)($form['retention_days']??0); ?>"> days (0 keeps history)</td></tr>
 <tr><th>Status</th><td><label><input type="checkbox" name="active" value="1" <?php checked($form['active'],1); ?>> Active — accept submissions</label><p class="description">Pausing preserves the form ID and submissions.</p></td></tr>
 </table></section>
 <section role="tabpanel" id="yn-panel-fields" aria-labelledby="yn-tab-fields">
@@ -95,7 +96,7 @@ foreach(Yournotify_Forms::fields($form) as $key=>$field) yournotify_admin_field_
 <?php $appearance=json_decode($form['appearance']??'[]',true)?:[]; ?>
 <table class="form-table"><?php foreach(['accent'=>'Button colour','background'=>'Background','text'=>'Text colour'] as $key=>$label): ?><tr><th><label for="yn-colour-<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></label></th><td><input id="yn-colour-<?php echo esc_attr($key); ?>" name="appearance[<?php echo esc_attr($key); ?>]" value="<?php echo esc_attr($appearance[$key]??''); ?>" placeholder="Inherit website" pattern="#[a-fA-F0-9]{3}([a-fA-F0-9]{3})?"></td></tr><?php endforeach; ?>
 <tr><th>Maximum width</th><td><input type="number" min="240" max="1200" name="appearance[width]" value="<?php echo esc_attr($appearance['width']??''); ?>" placeholder="Inherit website"> px</td></tr>
-<tr><th>Keep submissions</th><td><input type="number" min="0" max="3650" name="retention_days" value="<?php echo (int)($form['retention_days']??0); ?>"> days (0 keeps history)</td></tr></table>
+</table>
 </section>
 <section role="tabpanel" id="yn-panel-preview" aria-labelledby="yn-tab-preview">
 <?php if($form['id']): ?><iframe title="Form preview" id="yn-form-preview" style="width:100%;height:600px;border:1px solid #c3c4c7" sandbox="" srcdoc="<?php echo esc_attr('<!doctype html><html><head><link rel="stylesheet" href="'.esc_url(plugins_url('../../assets/css/main.css',__FILE__)).'"></head><body style="font:16px system-ui"><fieldset disabled style="border:0">'.yournotify_render_form(['id'=>$form['id']]).'</fieldset></body></html>'); ?>"></iframe><?php else: ?><p>Save the form to preview.</p><?php endif; ?>
