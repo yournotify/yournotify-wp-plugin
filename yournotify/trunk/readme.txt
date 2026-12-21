@@ -21,7 +21,7 @@ Create forms from one table. Every form uses the same field builder and `[yourno
 
 Add, remove and arrange Text, Email, Telephone, International Telephone, Long text, Dropdown, Multiple Choices, Checkbox, Website URL, Number and Date fields. Set each field's label, placeholder, default value, required rule and enabled status. Dropdowns have their own options. Each form also has its own button text, success message and active or paused status.
 
-All valid submissions are saved against their form and can be viewed in the form's Submissions section. Optionally enter a Yournotify List ID to sync contacts, and/or a notification email address to receive submitted details. Forms that only store responses need neither. List syncing requires a valid Email or Telephone field; other collected fields become contact attributes.
+All valid submissions are saved against their form and can be viewed in the form's Submissions section. Optionally select an existing Yournotify list to sync contacts, and/or a notification email address to receive submitted details. Forms that only store responses need neither. List syncing requires a mapped Email or Telephone field. Additional fields sync only through explicit contact or attribute mappings.
 
 Connect your account under Forms > API Connection when using list sync. API credentials, list destinations and notification recipients stay on the server. Multiple forms can appear on the same page with independent submission state.
 
@@ -87,7 +87,7 @@ Version 2.3.0 removes `[yournotify_subscribe]` and `[yournotify_contact]`. Creat
 
 = What happens if delivery fails? =
 
-The submission stays saved under its form. The visitor sees a delivery error and administrators can inspect the failed list-sync or notification status in Submissions.
+The submission stays saved under its form. Administrators can inspect each delivery status in Submissions. Failed list-sync, notification and receipt operations have bounded scheduled retries. A saved submission is acknowledged without requiring the visitor to submit it again.
 
 == Upgrade Notice ==
 
