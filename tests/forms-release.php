@@ -71,6 +71,8 @@ try {
     // Mapping migration explicitly preserves existing configurations.
     $legacy=Yournotify_Form_Tools::contact(Yournotify_Forms::legacy_mappings(['email'=>['type'=>'email','active'=>1],'company'=>['type'=>'text','active'=>1]]),['email'=>'legacy@example.test','company'=>'Company']);
     release_check($legacy===['email'=>'legacy@example.test','attribs'=>['company'=>'Company']],'Legacy mappings preserved explicitly');
+    $legacy_name=Yournotify_Form_Tools::contact(Yournotify_Forms::legacy_mappings(['first_name'=>['type'=>'text','active'=>1],'last_name'=>['type'=>'text','active'=>1]]),['first_name'=>'Ada','last_name'=>'Example']);
+    release_check($legacy_name['name']==='Ada Example' && $legacy_name['attribs']===['first_name'=>'Ada','last_name'=>'Example'],'Legacy separate name fields retain full name and attributes');
     $before=Yournotify_Forms::get($id);Yournotify_Forms::upgrade();release_check(Yournotify_Forms::get($id)===$before,'Migration is idempotent');
     update_option('yournotify_forms_schema_version','99');Yournotify_Forms::upgrade();release_check(get_option('yournotify_forms_schema_version')==='99','Future schema never downgraded');
     WP_CLI::success($GLOBALS['yn_release_checks'].' shared form release checks passed. All transports intercepted.');

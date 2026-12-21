@@ -10,7 +10,7 @@ MarTech's account and directory logic remains in its theme/extensions. Its sourc
 
 ## Verification before publication
 
-- 34 shared release checks: explicit mapping, optional confirmation, separate receipt/notification states, failed-operation recovery, request reuse, conflicting payload rejection, concurrent worker exclusion, privacy export/erasure, international telephone normalization, schema preservation.
+- 35 shared release checks: explicit mapping, optional confirmation, separate receipt/notification states, failed-operation recovery, request reuse, conflicting payload rejection, concurrent worker exclusion, privacy export/erasure, international telephone normalization, schema preservation.
 - 47 original saved-form checks; 33 unified form checks; 5 administrative checks.
 - MarTech: 178 submission and verification checks; 31 account/access/privacy checks; 76 plan and invitation checks; existing receipt test.
 - WordPress package installer replaced both original local installations with the release ZIP; shared and MarTech checks passed again after actual directory replacement.

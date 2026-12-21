@@ -30,7 +30,7 @@ class Yournotify_Form_Tools {
             elseif (in_array($target,['name','firstname','lastname','email','telephone'],true)) $contact[$target]=$value;
         }
         if (empty($contact['name'])) {
-            $name=trim(($contact['firstname']??'').' '.($contact['lastname']??''));
+            $name=trim(($contact['firstname']??$contact['attribs']['first_name']??'').' '.($contact['lastname']??$contact['attribs']['last_name']??''));
             if ($name!=='') $contact['name']=$name;
         }
         return $contact;

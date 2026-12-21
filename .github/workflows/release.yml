@@ -33,7 +33,7 @@ jobs:
         run: |
           python3 scripts/validate-release.py
           python3 scripts/test-distribution.py
-          find yournotify/trunk -name '*.php' -print0 | xargs -0 -n1 php -l
+          find yournotify/trunk -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
           node --check yournotify/trunk/assets/js/frontend.js
           node --check yournotify/trunk/assets/js/forms-admin.js
           node --check yournotify/trunk/assets/js/form-block.js
