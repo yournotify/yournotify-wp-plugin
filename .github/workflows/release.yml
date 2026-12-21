@@ -47,6 +47,14 @@ jobs:
         run: |
           test -n "$SVN_USERNAME" || { echo 'Missing repository secret SVN_USERNAME'; exit 1; }
           test -n "$SVN_PASSWORD" || { echo 'Missing repository secret SVN_PASSWORD'; exit 1; }
+      - name: Allow time for WordPress SVN commit processing
+        if: ${{ !inputs.dry_run }}
+        run: |
+          mkdir -p "$HOME/.subversion"
+          cat > "$HOME/.subversion/servers" <<'EOF'
+          [global]
+          http-timeout = 1800
+          EOF
       - name: Publish release to WordPress.org SVN
         id: release
         uses: 10up/action-wordpress-plugin-deploy@008657da18d18e065aaaccd287fa3af53ff768a1 # audited revision with dry-run support
