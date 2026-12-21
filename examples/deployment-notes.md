@@ -49,3 +49,9 @@ The selected 10up action revision includes dry-run support. An earlier action ta
 Source commit `3306c8ffad64a806bb08c2e0e1e90e1b32917425` was published successfully by [Actions run 34893192060](https://github.com/yournotify/yournotify-wp-plugin/actions/runs/34893192060), producing SVN revision **3695882**. WordPress.org's page and plugin-information API report 2.3.0. All 33 files from the [public ZIP](https://downloads.wordpress.org/plugin/yournotify.2.3.0.zip) match that source commit byte-for-byte. ZIP SHA-256: `061aa87112b5f23557ec36f3d586f920c0207cc23aed4d9cd54c9e1cd22e2796`.
 
 Both SVN secrets are configured. For the next release, reuse them and run the workflow after the version/source checks; credentials only need attention if WordPress.org rejects authentication. The plugin's release-confirmation setting was disabled at publication and was not changed.
+
+## Shared forms 2.5.0
+
+Run `python3 scripts/scope-phone-dependency.py` after Composer installs. `validate-release.py` checks the forms API manifest, required modules and isolated dependency. Keep `forms-api.json` and the entire bundled dependency in the SVN package. Run saved-form, shared-release, editor and MarTech compatibility tests before publishing. See `docs/forms-release-2.5.0.md`.
+
+The MarTech-only integrity extension example is outside the distributed plugin. Its custom account logic must never be copied into the public plugin directory. Preserve the normal WordPress update path; the extension checks each unpacked candidate for the shared forms contract.

@@ -4,3 +4,6 @@ node_modules/
 vendor/
 
 __pycache__/
+
+!yournotify/trunk/vendor/
+!yournotify/trunk/vendor/**

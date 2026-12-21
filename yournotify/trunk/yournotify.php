@@ -3,11 +3,13 @@
  * Plugin Name: Yournotify WP Plugin
  * Plugin URI: https://yournotify.com
  * Description: Yournotify WP Plugin — SMTP, Subscriber Form, Contact Form, WooCommerce automation and publisher ads.
- * Version: 2.4.2
+ * Version: 2.5.0
+ * Requires PHP: 8.1
+ * Requires at least: 6.3
  * Author: Yournotify
  * Author URI: https://yournotify.com
- * License: GPL2
- * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * License: GPLv3 or later
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: yournotify
  * Domain Path: /languages
  */
@@ -37,7 +39,7 @@ add_action('phpmailer_init', function($phpmailer){
 
 // Frontend assets (form AJAX + styles)
 add_action('wp_enqueue_scripts', function(){
-    $ver = '2.3.0.3';
+    $ver = '2.5.0';
     $base = plugin_dir_url(__FILE__);
     // CSS (optional but available in assets)
     wp_enqueue_style('yournotify-frontend-css', $base . 'assets/css/main.css', [], $ver);
@@ -58,7 +60,10 @@ require_once __DIR__ . '/includes/class-yournotify-ads.php';
 // Shortcode/handlers
 require_once __DIR__ . '/includes/class-yournotify-api.php';
 require_once __DIR__ . '/includes/class-yournotify-optin.php';
+require_once __DIR__ . '/includes/class-yournotify-form-email.php';
 require_once __DIR__ . '/includes/class-yournotify-form-submissions.php';
+require_once __DIR__ . '/includes/class-yournotify-form-receipts.php';
+require_once __DIR__ . '/includes/class-yournotify-form-tools.php';
 require_once __DIR__ . '/includes/class-yournotify-email.php';
 require_once __DIR__ . '/includes/class-yournotify-sms.php';
 require_once __DIR__ . '/includes/class-yournotify-subscription.php';
@@ -77,7 +82,7 @@ if (function_exists('register_activation_hook')) {
 
 // Form editor tabs.
 add_action('admin_enqueue_scripts', function ($hook) {
-    if ($hook === 'toplevel_page_yournotify') wp_enqueue_script('yournotify-forms-admin', plugin_dir_url(__FILE__) . 'assets/js/forms-admin.js', [], '2.3.0.3', true);
+    if ($hook === 'toplevel_page_yournotify') wp_enqueue_script('yournotify-forms-admin', plugin_dir_url(__FILE__) . 'assets/js/forms-admin.js', [], '2.5.0', true);
 });
 
 // Admin
@@ -127,3 +132,5 @@ if (is_admin()) {
         }
     }
 }
+
+require_once __DIR__ . '/includes/webchat.php';

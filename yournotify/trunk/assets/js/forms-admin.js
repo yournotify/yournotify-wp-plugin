@@ -2,6 +2,42 @@
     'use strict';
     var editor = document.getElementById('yn-form-editor');
     if (!editor) return;
+    var picker=document.getElementById('yn-form-list'),page=1;
+    async function loadLists(more) {
+        var status=document.getElementById('yn-list-status');status.textContent='Loading…';
+        var button=document.getElementById(more?'yn-list-more':'yn-list-load');button.disabled=true;
+        var requestedPage=more?page+1:1;
+        try {
+            var query=new URLSearchParams({action:'yournotify_form_lists',_ajax_nonce:picker.dataset.nonce,page:requestedPage,search:document.getElementById('yn-list-search').value});
+            var response=await fetch(ajaxurl+'?'+query.toString(),{credentials:'same-origin'});var result=await response.json();
+            if (!result.success) throw new Error(result.data.message);
+            if (!more) [...picker.options].forEach(o=>{if(o.value && !o.selected)o.remove();});
+            result.data.items.forEach(item=>{var opt=[...picker.options].find(o=>o.value===item.id);if(opt)opt.textContent=item.name;else picker.add(new Option(item.name,item.id));});
+            page=requestedPage;document.getElementById('yn-list-more').hidden=!result.data.more;status.textContent=result.data.items.length?'':'No matching lists.';
+        } catch(error) {status.textContent=error.message||'Unable to load lists.';} finally {button.disabled=false;}
+    }
+    document.getElementById('yn-list-load').addEventListener('click',()=>loadLists(false));
+    document.getElementById('yn-list-more').addEventListener('click',()=>loadLists(true));
+    document.getElementById('yn-list-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loadLists(false);}});
+    editor.addEventListener('change',event=>{if(event.target.matches('[data-sync-to]')){var input=event.target.parentNode.querySelector('[data-attribute-key]');input.hidden=event.target.value!=='__attribute';input.required=!input.hidden;}});
+    editor.addEventListener('submit',event=>{
+        editor.querySelectorAll('[data-sync-to]').forEach(select=>{if(select.value==='__attribute'){
+            var key=select.parentNode.querySelector('[data-attribute-key]').value.trim();
+            if(!/^[a-z][a-z0-9_]{0,63}$/.test(key)){event.preventDefault();select.parentNode.querySelector('input').setCustomValidity('Use a lowercase attribute key.');select.parentNode.querySelector('input').reportValidity();return;}
+            select.add(new Option('Attribute: '+key,'attribute:'+key,true,true));
+        }});
+    });
+    editor.addEventListener('input',event=>{
+        if(event.target.matches('[data-attribute-key]'))event.target.setCustomValidity('');
+        if(event.target.name && event.target.name.startsWith('appearance[')) {
+            var frame=document.getElementById('yn-form-preview');if(!frame)return;
+            var parsed=new DOMParser().parseFromString(frame.srcdoc,'text/html'),form=parsed.querySelector('form');if(!form)return;
+            ['accent','background','text'].forEach(key=>{var value=editor.querySelector('[name="appearance['+key+']"]').value.trim();if(/^#[a-f0-9]{3}([a-f0-9]{3})?$/i.test(value))form.style.setProperty('--yn-form-'+key,value);else form.style.removeProperty('--yn-form-'+key);});
+            var bg=editor.querySelector('[name="appearance[background]"]').value,fg=editor.querySelector('[name="appearance[text]"]').value;form.style.backgroundColor=bg;form.style.color=fg;
+            var width=Number(editor.querySelector('[name="appearance[width]"]').value);form.style.maxWidth=width>=240&&width<=1200?width+'px':'';
+            frame.srcdoc='<!doctype html>'+parsed.documentElement.outerHTML;
+        }
+    });
     var tabs = Array.from(editor.querySelectorAll('[role="tab"]'));
     var panels = Array.from(editor.querySelectorAll('[role="tabpanel"]'));
     function activate(tab, focus) {
@@ -32,7 +68,8 @@
     }, true);
     var list = document.getElementById('yn-fields-list');
     function updateRow(row) {
-        row.querySelector('.yn-select-options').hidden = row.querySelector('[data-field-type]').value !== 'select';
+        row.querySelector('.yn-phone-country').hidden = row.querySelector('[data-field-type]').value !== 'international_tel';
+        row.querySelector('.yn-select-options').hidden = !['select','multiselect'].includes(row.querySelector('[data-field-type]').value);
     }
     Array.from(list.querySelectorAll('.yn-field-editor')).forEach(updateRow);
     list.addEventListener('change', function (event) { if (event.target.matches('[data-field-type]')) updateRow(event.target.closest('.yn-field-editor')); });

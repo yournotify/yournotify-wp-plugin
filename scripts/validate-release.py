@@ -1,6 +1,7 @@
 """Fail before publishing if release metadata or the source package is inconsistent."""
 import os
 import re
+import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -12,7 +13,14 @@ readme = (source / 'readme.txt').read_text()
 assert re.search(r'^ \* Version: ' + re.escape(version) + r'\s*$', header, re.M), 'PHP version mismatch'
 assert re.search(r'^Stable tag: ' + re.escape(version) + r'\s*$', readme, re.M), 'Stable tag mismatch'
 assert f'= {version} =' in readme, 'Missing release notes'
+manifest=json.loads((source/'forms-api.json').read_text())
+assert manifest['api']==1 and manifest['version']==version, 'Forms API manifest mismatch'
+for module in ['forms','optin','form-submissions','form-verification','form-receipts','form-email','form-tools','phone']:
+    assert (source/'includes'/('class-yournotify-'+module+'.php')).is_file(), 'Missing required forms module: '+module
+assert (source/'vendor/autoload.php').is_file(), 'Missing packaged telephone dependency'
+assert 'namespace YournotifyVendor\\Phone;' in (source/'vendor/giggsey/libphonenumber-for-php-lite/src/PhoneNumberUtil.php').read_text(), 'Run scripts/scope-phone-dependency.py after composer install'
 for path in source.rglob('*'):
+
     assert not path.is_symlink(), f'Symlink in package: {path}'
     assert path.name not in {'.env', 'wp-config.php', '.DS_Store'}, f'Unexpected private/local file: {path}'
     assert '.git' not in path.parts and '.svn' not in path.parts, 'Repository metadata in package'

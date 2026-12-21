@@ -1,10 +1,10 @@
 === Yournotify ===
 Contributors: yournotify
 Tags: email, newsletter, forms, woocommerce, smtp
-Requires at least: 4.6
-Requires PHP: 7.4
+Requires at least: 6.3
+Requires PHP: 8.1
 Tested up to: 7.0
-Stable tag: 2.4.2
+Stable tag: 2.5.0
 License: GPLv3 or later
 
 Connect WordPress to Yournotify: custom forms, contact syncing, SMTP email, WooCommerce automation and publisher ad placements.
@@ -13,13 +13,13 @@ Connect WordPress to Yournotify: custom forms, contact syncing, SMTP email, WooC
 
 Yournotify provides marketing and communication infrastructure for African businesses. Acquire, engage and retain customers through connected messaging, automation and measurement.
 
-This WordPress plugin connects your website through four tabs: **Forms, SMTP, WooCommerce and Ads**. The wider Yournotify platform supports Email, SMS, WhatsApp, Voice, Calls, Rewards, Lead generation, Ads, Referrals, Automation and Attribution. These services are managed in your Yournotify account; availability depends on your plan and configuration.
+This WordPress plugin connects your website through the existing tabs: **Forms, SMTP, WooCommerce and Ads**. The wider Yournotify platform supports Email, SMS, WhatsApp, Voice, Calls, Rewards, Lead generation, Ads, Referrals, Automation and Attribution. These services are managed in your Yournotify account; availability depends on your plan and configuration.
 
 **Forms**
 
 Create forms from one table. Every form uses the same field builder and `[yournotify_form id="N"]` shortcode, replacing N with the form's saved ID.
 
-Add, remove and arrange Text, Email, Telephone, Long text, Dropdown, Checkbox, Website URL, Number and Date fields. Set each field's label, placeholder, default value, required rule and enabled status. Dropdowns have their own options. Each form also has its own button text, success message and active or paused status.
+Add, remove and arrange Text, Email, Telephone, International Telephone, Long text, Dropdown, Multiple Choices, Checkbox, Website URL, Number and Date fields. Set each field's label, placeholder, default value, required rule and enabled status. Dropdowns have their own options. Each form also has its own button text, success message and active or paused status.
 
 All valid submissions are saved against their form and can be viewed in the form's Submissions section. Optionally enter a Yournotify List ID to sync contacts, and/or a notification email address to receive submitted details. Forms that only store responses need neither. List syncing requires a valid Email or Telephone field; other collected fields become contact attributes.
 
@@ -91,6 +91,10 @@ The submission stays saved under its form. The visitor sees a delivery error and
 
 == Upgrade Notice ==
 
+= 2.5.0 =
+Back up your site before updating. Existing forms, IDs, shortcodes and submission history are preserved. Existing attribute mappings are retained explicitly; new fields sync only when mapped. Confirmation, receipts, appearance overrides and retention are optional. This release requires PHP 8.1 and WordPress 6.3.
+
+
 = 2.4.0 =
 Ads placements are optional and disabled until configured. Enter a publisher public key, never an account API key. Existing standalone Ads settings are retained; deactivate the standalone adapter to use the integrated blocks.
 
@@ -99,6 +103,15 @@ Ads placements are optional and disabled until configured. Enter a publisher pub
 Breaking form change: replace `[yournotify_subscribe]` and `[yournotify_contact]` with saved `[yournotify_form id="N"]` forms. Legacy shortcodes and default-list routing are removed. Configure fields and optional destinations under Yournotify > Forms, then refresh cached pages.
 
 == Changelog ==
+
+= 2.5.0 =
+* Shared forms: optional email confirmation, submitter receipts, international telephone and multiple-choice fields.
+* Select existing lists and explicitly map contact fields and attributes. Existing saved mappings are preserved on upgrade.
+* Independent delivery status and bounded retries; repeated browser requests reuse a saved submission.
+* Appearance preview, WordPress form block, privacy export/erasure and optional submission retention.
+* Stable form extension hooks preserve website-specific workflows during normal WordPress updates.
+* Optional WebChat integration. Requires PHP 8.1 and WordPress 6.3 or newer.
+
 
 = 2.4.2 =
 * Preserve existing publisher article and directory placements when switching from the standalone Ads plugin.
@@ -154,3 +167,12 @@ The optional Ads feature loads https://cdn.yournotify.com/ads/v1/sdk.js and conn
 Service: https://yournotify.com/
 Privacy: https://yournotify.com/privacy-policy/
 Terms: https://yournotify.com/terms/
+
+== Enhanced forms ==
+Use the Yournotify Form block or existing shortcode. Choose an existing contact list and map only the fields to sync. Email confirmation and submitter receipts are optional per form and use the selected required email field. Confirming an address does not itself establish marketing consent.
+
+Submission history separates confirmation, list sync, internal notification and receipt status. Failed syncs and notifications have bounded scheduled retries; WordPress scheduled tasks must be running. Mail acceptance does not prove inbox delivery. Existing Yournotify account permissions, opt-outs and sender rules still apply.
+
+Use Appearance to preview optional colour/width overrides. Retention is disabled by default (0); configured retention removes eligible old local submissions, not contacts in Yournotify. WordPress personal-data export and erasure tools include form submissions.
+
+WebChat is optional and loads the Yournotify widget only when enabled with a public widget ID. Settings remain managed in your Yournotify workspace.

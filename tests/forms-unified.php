@@ -8,8 +8,8 @@ add_filter('pre_wp_mail',function($pre,$args)use(&$mail){$mail[]=$args;return tr
 global $wpdb;$wpdb->query('START TRANSACTION');
 try {
     $fields=[
-      'work_email'=>['label'=>'Work email','type'=>'email','required'=>1,'active'=>1,'position'=>1],
-      'proposal'=>['label'=>'Proposal','type'=>'textarea','required'=>1,'active'=>1,'position'=>2],
+      'work_email'=>['label'=>'Work email','type'=>'email','sync_to'=>'email','required'=>1,'active'=>1,'position'=>1],
+      'proposal'=>['label'=>'Proposal','type'=>'textarea','sync_to'=>'attribute:proposal','required'=>1,'active'=>1,'position'=>2],
       'program'=>['label'=>'Program','type'=>'select','options'=>['Solutions','Technology'],'required'=>1,'active'=>1,'position'=>0],
       'consent'=>['label'=>'Contact me','type'=>'checkbox','required'=>1,'active'=>1,'position'=>3],
       'website'=>['label'=>'Website','type'=>'url','required'=>0,'active'=>1,'position'=>4],
@@ -28,7 +28,7 @@ try {
     $record=Yournotify_Form_Submissions::record($prepared);yn_unified_check(is_int($record),'Record submission under selected form');
     yn_unified_check(Yournotify_Form_Submissions::deliver($prepared,$record)===true && count($http)===0,'No list setting means no API calls');
     yn_unified_check(count($mail)===1 && $mail[0]['to']==='receiver@example.test' && $mail[0]['subject']==='Enquiry: Solutions','Email recipient and subject resolved on server');
-    yn_unified_check(str_contains($mail[0]['message'],$post['proposal']) && in_array('Reply-To: sender@example.test',$mail[0]['headers'],true),'Notification includes all configured fields and reply address');
+    yn_unified_check(str_contains(wp_strip_all_tags($mail[0]['message']),$post['proposal']) && in_array('Reply-To: sender@example.test',$mail[0]['headers'],true),'Notification includes all configured fields and reply address');
     $row=$wpdb->get_row($wpdb->prepare('SELECT * FROM '.Yournotify_Form_Submissions::table().' WHERE id=%d',$record),ARRAY_A);
     yn_unified_check((int)$row['form_id']===$id && $row['notification_status']==='sent' && json_decode($row['data'],true)['values']['program']==='Solutions','Inbox persistence and delivery status');
     $survey=['feedback'=>['label'=>'Feedback','type'=>'textarea','required'=>1,'active'=>1,'position'=>1]];

@@ -72,14 +72,14 @@ try {
     yn_form_check($payload['lists'] === [201] && count($payload['csv']) === 1 && $payload['csv'][0]['email'] === 'forms@example.test', 'API payload contains only target list/contact');
     yn_form_check($requests[1]['args']['headers']['Authorization'] === 'Bearer synthetic-private-key', 'Server API authentication');
     foreach (['timeout', 'invalid_list', 'failure', 'skipped', 'queued'] as $failure) { $mode = $failure; yn_form_check(is_wp_error(yournotify_send_subscription($prepared)), 'No false success: ' . $failure); }
-    $mode = 'success'; $_SERVER['REMOTE_ADDR'] = '192.0.2.248'; $rate = 'yn_sub_rate_' . md5($_SERVER['REMOTE_ADDR']); delete_transient($rate);
+    $mode = 'success'; $_SERVER['REMOTE_ADDR'] = '192.0.2.248'; $rate = 'yn_guard_'.hash_hmac('sha256','ip:'.$_SERVER['REMOTE_ADDR'],wp_salt('auth')); delete_transient($rate);
     foreach ([$base, $base_b] as $post) {
         $_POST = wp_slash($post); ob_start();
         try { do_action('wp_ajax_nopriv_yournotify_form_submit'); } catch (RuntimeException $e) { if ($e->getMessage() !== 'ajax-done') throw $e; }
         $response = json_decode(ob_get_clean(), true);
         yn_form_check($response['success'] === true, 'Actual AJAX handler successful');
     }
-    set_transient($rate, 10, 600); $_POST = wp_slash($base); $request_count = count($requests); ob_start();
+    set_transient($rate, 20, 600); $_POST = wp_slash($base); $request_count = count($requests); ob_start();
     try { do_action('wp_ajax_nopriv_yournotify_form_submit'); } catch (RuntimeException $e) { if ($e->getMessage() !== 'ajax-done') throw $e; }
     $response = json_decode(ob_get_clean(), true);
     yn_form_check($response['success'] === false && count($requests) === $request_count, 'Rate limit stops API request');

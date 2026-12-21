@@ -27,3 +27,12 @@
 .w-50 {
     width: 50% !important;
 }
+
+/* Form appearance is opt-in and scoped; existing website styles remain defaults. */
+.yournotify-form {width:100%;box-sizing:border-box; }
+.yournotify-form .yn-actions button { background-color:var(--yn-form-accent, revert); }
+.yournotify-form .yn-phone-control { display:flex;gap:8px;flex-wrap:wrap; }
+.yournotify-form .yn-phone-control select { max-width:45%; }
+.yournotify-form .yn-phone-control input { min-width:120px;flex:1; }
+.yournotify-form .yn-choices .yn-choice { display:flex;align-items:baseline;gap:8px; }
+.yournotify-form .yn-choice-options { max-height:240px;overflow:auto; }
