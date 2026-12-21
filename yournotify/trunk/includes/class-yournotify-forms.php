@@ -12,6 +12,22 @@ class Yournotify_Forms {
     public static function upgrade() {
         if ((int)get_option('yournotify_forms_schema_version') >= 6) return;
         global $wpdb;
+        // A live site can load the first updated request and WP-CLI concurrently.
+        // Serialize schema work on the database connection, not in a cached option.
+        $lock = 'yn_forms_schema_' . substr(hash('sha256', DB_NAME . ':' . $wpdb->prefix), 0, 40);
+        if ((int)$wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s,30)', $lock)) !== 1) return;
+        try {
+            // Another request may have finished while this one waited. Bypass
+            // the option cache populated before we acquired the lock.
+            $version = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM $wpdb->options WHERE option_name=%s", 'yournotify_forms_schema_version'));
+            if ((int)$version >= 6) return;
+            self::upgrade_locked();
+        } finally {
+            $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+        }
+    }
+    private static function upgrade_locked() {
+        global $wpdb;
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         $table = self::table(); $charset = $wpdb->get_charset_collate();
         dbDelta("CREATE TABLE $table (

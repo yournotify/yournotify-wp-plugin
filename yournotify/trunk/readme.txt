@@ -4,7 +4,7 @@ Tags: email, newsletter, forms, woocommerce, smtp
 Requires at least: 6.3
 Requires PHP: 8.1
 Tested up to: 7.0
-Stable tag: 2.5.0
+Stable tag: 2.5.1
 License: GPLv3 or later
 
 Connect WordPress to Yournotify: custom forms, contact syncing, SMTP email, WooCommerce automation and publisher ad placements.
@@ -103,6 +103,9 @@ Ads placements are optional and disabled until configured. Enter a publisher pub
 Breaking form change: replace `[yournotify_subscribe]` and `[yournotify_contact]` with saved `[yournotify_form id="N"]` forms. Legacy shortcodes and default-list routing are removed. Configure fields and optional destinations under Yournotify > Forms, then refresh cached pages.
 
 == Changelog ==
+
+= 2.5.1 =
+* Coordinate database upgrades across concurrent requests to avoid duplicate-index attempts during plugin updates.
 
 = 2.5.0 =
 * Shared forms: optional email confirmation, submitter receipts, international telephone and multiple-choice fields.

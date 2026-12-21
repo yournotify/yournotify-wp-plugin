@@ -21,3 +21,7 @@ MarTech's account and directory logic remains in its theme/extensions. Its sourc
 Production rollout uses the official WordPress.org package through WordPress's upgrader. Backups of the databases, installed Yournotify plugins and MU plugins were taken for all three sites before rollout. Live post-update checks must record the installed version, package checksum comparison, schema, required classes, saved forms, public pages and error logs. HTTP success alone is not evidence of inbox delivery.
 
 Conditional fields, file uploads and expanded workflows remain outside this release.
+
+## 2.5.1 migration concurrency patch
+
+During the Doingsoon rollout, simultaneous initialization attempted the same unique indexes. The schema completed correctly, but the migration needs coordination before other installations update. Version 2.5.1 serializes migration work using a database advisory lock and rereads the schema version from the database after acquiring it. A local two-process test starts from version 5 with missing request-key storage and indexes: the first process completes the migration, the second issues no duplicate schema changes, and both observe version 6 and the required unique indexes. The 35 shared form checks also pass on the patch.

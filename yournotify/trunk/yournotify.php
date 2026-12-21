@@ -3,7 +3,7 @@
  * Plugin Name: Yournotify WP Plugin
  * Plugin URI: https://yournotify.com
  * Description: Yournotify WP Plugin — SMTP, Subscriber Form, Contact Form, WooCommerce automation and publisher ads.
- * Version: 2.5.0
+ * Version: 2.5.1
  * Requires PHP: 8.1
  * Requires at least: 6.3
  * Author: Yournotify
@@ -39,7 +39,7 @@ add_action('phpmailer_init', function($phpmailer){
 
 // Frontend assets (form AJAX + styles)
 add_action('wp_enqueue_scripts', function(){
-    $ver = '2.5.0';
+    $ver = '2.5.1';
     $base = plugin_dir_url(__FILE__);
     // CSS (optional but available in assets)
     wp_enqueue_style('yournotify-frontend-css', $base . 'assets/css/main.css', [], $ver);
@@ -82,7 +82,7 @@ if (function_exists('register_activation_hook')) {
 
 // Form editor tabs.
 add_action('admin_enqueue_scripts', function ($hook) {
-    if ($hook === 'toplevel_page_yournotify') wp_enqueue_script('yournotify-forms-admin', plugin_dir_url(__FILE__) . 'assets/js/forms-admin.js', [], '2.5.0', true);
+    if ($hook === 'toplevel_page_yournotify') wp_enqueue_script('yournotify-forms-admin', plugin_dir_url(__FILE__) . 'assets/js/forms-admin.js', [], '2.5.1', true);
 });
 
 // Admin
