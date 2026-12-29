@@ -20,7 +20,7 @@ add_filter('upgrader_source_selection', function ($source, $remote_source, $upgr
     if (($extra['plugin'] ?? '') !== 'yournotify/yournotify.php' && !is_file(trailingslashit($source).'yournotify.php')) return $source;
     $manifest=json_decode((string)@file_get_contents(trailingslashit($source).'forms-api.json'),true);
     if (($manifest['api']??0)!==1 || version_compare($manifest['version']??'0','2.5.0','<')) return new WP_Error('mta_yournotify_incompatible','This Yournotify package does not support the required forms API.');
-    foreach (['class-yournotify-form-verification.php','class-yournotify-form-receipts.php','class-yournotify-form-email.php','class-yournotify-form-tools.php','class-yournotify-phone.php','class-yournotify-forms.php','class-yournotify-form-submissions.php','webchat.php'] as $file) {
+    foreach (['class-yournotify-form-verification.php','class-yournotify-form-receipts.php','class-yournotify-form-email.php','class-yournotify-form-tools.php','class-yournotify-phone.php','class-yournotify-forms.php','class-yournotify-form-submissions.php','livechat.php'] as $file) {
         if (!is_file(trailingslashit($source).'includes/'.$file)) return new WP_Error('mta_yournotify_incomplete','This Yournotify package is missing a required forms module.');
     }
     if (!is_file(trailingslashit($source).'vendor/autoload.php')) return new WP_Error('mta_yournotify_dependency','This Yournotify package is missing its telephone library.');
