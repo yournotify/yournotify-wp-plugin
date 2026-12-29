@@ -4,7 +4,7 @@ Tags: email, newsletter, forms, woocommerce, smtp
 Requires at least: 6.3
 Requires PHP: 8.1
 Tested up to: 7.0
-Stable tag: 2.5.1
+Stable tag: 2.6.0
 License: GPLv3 or later
 
 Connect WordPress to Yournotify: custom forms, contact syncing, SMTP email, WooCommerce automation and publisher ad placements.
@@ -91,6 +91,10 @@ The submission stays saved under its form. Administrators can inspect each deliv
 
 == Upgrade Notice ==
 
+= 2.6.0 =
+Live Chat settings move into the main settings tabs. Existing widget settings migrate automatically.
+
+
 = 2.5.0 =
 Back up your site before updating. Existing forms, IDs, shortcodes and submission history are preserved. Existing attribute mappings are retained explicitly; new fields sync only when mapped. Confirmation, receipts, appearance overrides and retention are optional. This release requires PHP 8.1 and WordPress 6.3.
 
@@ -104,6 +108,12 @@ Breaking form change: replace `[yournotify_subscribe]` and `[yournotify_contact]
 
 == Changelog ==
 
+= 2.6.0 =
+* Live Chat is now available in the main Yournotify settings tabs.
+* Existing chat widget settings migrate automatically; conversations and widget IDs are retained.
+* Uses the hosted Live Chat widget, including FAQs, history and WhatsApp handoff.
+
+
 = 2.5.1 =
 * Coordinate database upgrades across concurrent requests to avoid duplicate-index attempts during plugin updates.
 
@@ -113,7 +123,7 @@ Breaking form change: replace `[yournotify_subscribe]` and `[yournotify_contact]
 * Independent delivery status and bounded retries; repeated browser requests reuse a saved submission.
 * Appearance preview, WordPress form block, privacy export/erasure and optional submission retention.
 * Stable form extension hooks preserve website-specific workflows during normal WordPress updates.
-* Optional WebChat integration. Requires PHP 8.1 and WordPress 6.3 or newer.
+* Optional Live Chat integration. Requires PHP 8.1 and WordPress 6.3 or newer.
 
 
 = 2.4.2 =
@@ -178,4 +188,4 @@ Submission history separates confirmation, list sync, internal notification and 
 
 Use Appearance to preview optional colour/width overrides. Retention is disabled by default (0); configured retention removes eligible old local submissions, not contacts in Yournotify. WordPress personal-data export and erasure tools include form submissions.
 
-WebChat is optional and loads the Yournotify widget only when enabled with a public widget ID. Settings remain managed in your Yournotify workspace.
+Live Chat is optional and loads the Yournotify widget only when enabled with a public widget ID. Settings remain managed in your Yournotify workspace.

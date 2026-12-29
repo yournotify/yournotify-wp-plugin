@@ -17,6 +17,8 @@ manifest=json.loads((source/'forms-api.json').read_text())
 assert manifest['api']==1 and manifest['version']==version, 'Forms API manifest mismatch'
 for module in ['forms','optin','form-submissions','form-verification','form-receipts','form-email','form-tools','phone']:
     assert (source/'includes'/('class-yournotify-'+module+'.php')).is_file(), 'Missing required forms module: '+module
+assert (source/'includes/livechat.php').is_file() and (source/'assets/js/livechat.js').is_file(), 'Missing Live Chat module'
+assert not (source/'includes/webchat.php').exists() and not (source/'assets/js/webchat.js').exists(), 'Retired chat files in package'
 assert (source/'vendor/autoload.php').is_file(), 'Missing packaged telephone dependency'
 assert 'namespace YournotifyVendor\\Phone;' in (source/'vendor/giggsey/libphonenumber-for-php-lite/src/PhoneNumberUtil.php').read_text(), 'Run scripts/scope-phone-dependency.py after composer install'
 for path in source.rglob('*'):

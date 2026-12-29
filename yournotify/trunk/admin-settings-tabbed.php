@@ -4,12 +4,13 @@ if (!defined('ABSPATH')) exit;
 function yournotify_settings_page_tabbed() {
     $active = isset($_GET['tab']) ? sanitize_key($_GET['tab']) : 'forms';
     if ($active === 'subscribers') $active = 'forms';
-    if (!in_array($active, ['forms', 'smtp', 'woocommerce', 'ads'], true)) $active = 'forms';
+    if (!in_array($active, ['forms', 'smtp', 'woocommerce', 'ads', 'livechat'], true)) $active = 'forms';
     $tabs = [
       'forms'=>__('Forms','yournotify'),
       'smtp'=>__('SMTP','yournotify'),
       'woocommerce'=>__('WooCommerce','yournotify'),
-      'ads'=>__('Ads','yournotify')
+      'ads'=>__('Ads','yournotify'),
+      'livechat'=>__('Live Chat','yournotify')
     ];
     ?>
     <div class="wrap">
@@ -27,6 +28,7 @@ function yournotify_settings_page_tabbed() {
       <?php endif; ?>
 
       <?php if ($active==='ads') Yournotify_Ads::admin_page(); ?>
+      <?php if ($active==='livechat') Yournotify_Live_Chat::admin_page(); ?>
 
       <?php if ($active==='smtp'): ?>
       <form method="post" action="options.php">
