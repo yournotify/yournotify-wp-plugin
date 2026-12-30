@@ -109,7 +109,7 @@ Breaking form change: replace `[yournotify_subscribe]` and `[yournotify_contact]
 == Changelog ==
 
 = 2.6.5 =
-* Use the Conversations customer entry points for embedded chat and tickets.
+* Use independent public LiveChat and Ticketing entry points.
 
 = 2.6.4 =
 * Standardize the integration on the versioned Tickets SDK.
