@@ -4,7 +4,7 @@ Tags: email, newsletter, forms, woocommerce, smtp
 Requires at least: 6.3
 Requires PHP: 8.1
 Tested up to: 7.0
-Stable tag: 2.6.2
+Stable tag: 2.6.3
 License: GPLv3 or later
 
 Connect WordPress to Yournotify: custom forms, contact syncing, SMTP email, WooCommerce automation and publisher ad placements.
@@ -107,6 +107,9 @@ Ads placements are optional and disabled until configured. Enter a publisher pub
 Breaking form change: replace `[yournotify_subscribe]` and `[yournotify_contact]` with saved `[yournotify_form id="N"]` forms. Legacy shortcodes and default-list routing are removed. Configure fields and optional destinations under Yournotify > Forms, then refresh cached pages.
 
 == Changelog ==
+
+= 2.6.3 =
+* Load the Support integration from the versioned Yournotify CDN.
 
 = 2.6.2 =
 * Prevent duplicate Live Chat launchers on pages containing a chat support embed.
