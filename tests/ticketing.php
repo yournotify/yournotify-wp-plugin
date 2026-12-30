@@ -22,6 +22,12 @@ update_option('yournotify_ticketing',['enabled'=>false,'portal_id'=>$id]);
 $html=Yournotify_Ticketing::shortcode(['channel'=>'both']);
 $check(!str_contains($html,'ticketing')&&str_contains($html,'livechat'),'Ticket disable leaves chat available');
 $check(Yournotify_Ticketing::shortcode(['channel'=>'invalid'])==='','Unknown channel rejected');
+global $wp_query,$post;$savedPost=$post;$savedSingular=$wp_query->is_singular;
+$wp_query->is_singular=true;$post=get_post(wp_insert_post(['post_type'=>'page','post_status'=>'draft','post_title'=>'Support test','post_content'=>'[yournotify_support channel="both"]']));
+$check(Yournotify_Ticketing::page_has_chat(),'Combined shortcode suppresses duplicate launcher');
+wp_dequeue_script('yournotify-livechat-loader');Yournotify_Live_Chat::enqueue();$check(!wp_script_is('yournotify-livechat-loader','enqueued'),'Chat embed loads no floating launcher');
+wp_update_post(['ID'=>$post->ID,'post_content'=>'[yournotify_support channel="tickets"]']);$post=get_post($post->ID);$check(!Yournotify_Ticketing::page_has_chat(),'Ticket-only pages preserve normal chat launcher');
+$wp_query->is_singular=$savedSingular;$post=$savedPost;
 wp_set_current_user(0);ob_start();Yournotify_Ticketing::admin_page();$html=ob_get_clean();$check($html==='','Non-admin cannot render settings');
 }finally{$wpdb->query('ROLLBACK');wp_cache_flush();}
 WP_CLI::success($checks.' Ticketing checks passed. No external requests.');

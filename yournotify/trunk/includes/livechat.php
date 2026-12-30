@@ -43,6 +43,7 @@ class Yournotify_Live_Chat {
         add_action('wp_enqueue_scripts', [__CLASS__, 'enqueue']);
     }
     static function enqueue() {
+        if (class_exists('Yournotify_Ticketing') && Yournotify_Ticketing::page_has_chat()) return;
         $s = self::settings();
         $id = self::widget_id($s['widget_id'] ?? '');
         if (empty($s['enabled']) || !$id || is_admin() || is_feed() || apply_filters('yournotify_preview_mode', false)) return;
