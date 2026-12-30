@@ -21,7 +21,7 @@ class Yournotify_Ticketing {
   if(in_array($atts['channel'],['tickets','both'],true)&&!empty($tickets['enabled'])&&Yournotify_Live_Chat::widget_id($tickets['portal_id']??''))$config['ticketing']=$tickets['portal_id'];
   if(in_array($atts['channel'],['livechat','both'],true)&&!empty($chat['enabled'])&&Yournotify_Live_Chat::widget_id($chat['widget_id']??''))$config['livechat']=$chat['widget_id'];
   if(!$config)return '';
-  wp_enqueue_script('yournotify-support',plugins_url('../assets/js/support.js',__FILE__),[], '2.6.3',['strategy'=>'defer','in_footer'=>true]);
+  wp_enqueue_script('yournotify-support',plugins_url('../assets/js/support.js',__FILE__),[], '2.6.4',['strategy'=>'defer','in_footer'=>true]);
   $height=max(360,min(1200,(int)$atts['height']));
   $label=$atts['channel']==='livechat'?__('Live Chat','yournotify'):($atts['channel']==='tickets'?__('Support tickets','yournotify'):__('Support','yournotify'));
   $data=' data-yn-support="'.esc_attr(wp_json_encode($config)).'"';
